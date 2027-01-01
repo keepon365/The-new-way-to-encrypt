@@ -5,10 +5,12 @@ process.chdir(fileURLToPath(new URL('.', import.meta.url)));
 const read = name => readFileSync('src/' + name, 'utf8').replace(/\r\n?/g, '\n').trim();
 const hash = text => "'sha256-" + createHash('sha256').update(text).digest('base64') + "'";
 const css = read('style.css'), core = read('crypto.js'), app = read('app.js');
+// Connections and embedded resources inherit default-src 'none'. End the last
+// directive explicitly so any directives appended by local software stay separate.
 const csp = [
   "default-src 'none'", "script-src " + hash(core) + ' ' + hash(app), "style-src " + hash(css),
-  "img-src data:", "connect-src 'none'", "base-uri 'none'", "form-action 'none'", "object-src 'none'"
-].join('; ');
+  "img-src data:", "base-uri 'none'", "form-action 'none'", "object-src 'none'"
+].join('; ') + ';';
 const parts = {
   CSS: css, HERO: read('hero.svg'), LOGO: read('logo.svg'), ICON: encodeURIComponent(read('logo.svg')),
   CORE: core, APP: app, CSP: csp
