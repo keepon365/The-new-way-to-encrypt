@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d/RaZQ94eH4v1PN1vzcpCppC0qqp6N97puOmwTlcUdM=' 'sha256-lVzkm2QomkgeesMFcqOAuF+OgNT3hI0X3jiEt6hXzeg='; style-src 'sha256-/A1KdTx2FQ/7V/pjoZhp/IBSHkQ5eiA4OKP4DwFgk6M='; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-zaKzeAMve0rfkvtYEw9RXgtU+dkIJ8h3lu94uX6A9nI=' 'sha256-krrgE3THFwoe3xk47a9E4ylzLBGyaK0McdmgXOpovoE='; style-src 'sha256-iJV9gssW4F3KEYuSplGxE8NFdLAn9Qg23k9J/URHZAE='; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';">
   <title>密笺 · 文本加解密</title>
   <meta name="description" content="在本机加密和解密文字。支持中文、表情与自定义密文字符，下载后可离线使用。">
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%20width%3D%2238%22%20height%3D%2238%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22mark%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%22.85%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%235598ff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%232346ef%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2238%22%20height%3D%2238%22%20rx%3D%2211%22%20fill%3D%22url(%23mark)%22%2F%3E%3Cpath%20d%3D%22M8%2011.5h24L20%2021Z%22%20fill%3D%22white%22%2F%3E%3Cpath%20d%3D%22M8%2015l12%209.5L32%2015v12a2%202%200%200%201-2%202H10a2%202%200%200%201-2-2Z%22%20fill%3D%22%23bcdbff%22%2F%3E%3Cpath%20d%3D%22M8%2027v-1l8.6-4.3%203.4%202.8L32%2015v12a2%202%200%200%201-2%202H10a2%202%200%200%201-2-2Z%22%20fill%3D%22white%22%2F%3E%3C%2Fsvg%3E">
@@ -226,13 +226,145 @@ dialog::backdrop{background:#101c3c66;backdrop-filter:blur(4px)}
   .passbox .link .i{display:none}
   .panel-head{font-size:13px}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}</style>
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#learnBtn{color:var(--accent)}
+#settings,.kind,.analysis,.analysis strong,#breakdown,.table-id,.lab-foot,.steps,.bytes,.packet,.pills,#inventory>div{display:flex;align-items:center}
+#settings{gap:14px}
+#settings>.divider{margin:0 5px}
+.kind{padding:3px;border-radius:10px;background:var(--soft);gap:3px}
+.kind button{min-height:34px;padding:0 14px;gap:4px;border-radius:8px;color:var(--muted)}
+.kind button .i{height:15px;width:15px}
+.kind button[aria-pressed=true]{color:var(--accent);background:var(--surface);font-weight:600;box-shadow:0 2px 5px #24405c12}
+.kind #super[aria-pressed=true]{color:#8855e4}
+.dark .kind #super[aria-pressed=true]{color:#c7a7ff}
+.layers select{width:86px;padding-left:14px;padding-right:23px}
+.preview{max-width:15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#storageHint{color:var(--muted)}
+#storageMode{padding:5px 7px}
+#identified{color:var(--accent)}
+.hero{height:clamp(145px,19vh,188px)}
+.analysis{padding:16px 20px;margin-top:16px;border:1px solid var(--line);background:var(--nav);border-radius:15px;gap:18px;color:var(--muted);font-size:13px}
+.analysis strong{color:var(--text);gap:8px;white-space:nowrap;font-size:14px}
+.analysis strong .i{color:var(--accent)}
+#breakdown,.pills{gap:8px;flex-wrap:wrap}
+#breakdown span{padding:4px 10px;border-radius:7px;font-variant-numeric:tabular-nums;background:var(--tint);color:var(--sub)}
+#breakdown .active{color:var(--accent);background:var(--soft)}
+#metrics{margin-left:auto;font-variant-numeric:tabular-nums;white-space:pre}
+.under{padding-top:12px}
+#editor,#lesson{width:min(610px,94%)}
+.pills{margin-block:12px}
+.pills button,.steps button{border:1px solid var(--border);background:var(--field);border-radius:8px;padding:8px 12px;color:var(--muted);font-size:13px}
+.pills button:hover,.pills button[aria-pressed=true],.steps button[aria-pressed=true]{color:var(--accent);background:var(--soft);border-color:var(--accent)}
+.pills button .i{width:15px;height:15px}
+#articleBox{padding:12px;border-radius:10px;background:var(--soft);font-size:13px}
+#articleBox .stats{margin-bottom:0}
+#articleBox textarea{background:var(--field)}
+#table{line-height:1.72}
+#editor .stats{font-size:13px}
+.table-id{gap:12px;margin-block:14px;font-size:13px}
+.table-id label{white-space:nowrap}
+#indexCode{font-family:Consolas,monospace;flex:1;margin:0;padding:9px}
+#library{padding:12px 13px;background:var(--tint);border-radius:10px;color:var(--muted);font-size:13px}
+summary{cursor:pointer}
+#inventory{margin-top:10px;max-height:146px;overflow:auto}
+#inventory>div{justify-content:space-between;gap:12px;padding-block:6px;border-top:1px solid var(--line)}
+#inventory>div button:first-child{flex:1;text-align:left;white-space:normal;overflow-wrap:anywhere;justify-content:start}
+#inventory>div button:nth-child(2){color:var(--danger)}
+.steps{gap:10px}
+.steps button{flex:1;font-size:14px;font-weight:600;padding:10px 4px}
+.lab h3{font-size:19px;letter-spacing:-.3px;margin:22px 0 9px}
+.lab-foot{padding-top:17px;margin-top:20px;border-top:1px solid var(--line);justify-content:space-between;gap:8px}
+.lab-foot span{font-size:12px;color:var(--sub)}
+.bytes{gap:8px}
+.bytes>div{flex:1;padding-block:16px;text-align:center;border-radius:10px;border:1px solid var(--line);background:var(--tint)}
+.bytes strong{display:block;font-size:22px;margin-bottom:5px}
+.bytes code{font:600 14px Consolas,monospace;color:var(--accent)}
+.formula{margin-block:14px;padding:12px;background:var(--soft);border-radius:10px;text-align:center;color:var(--accent);font-weight:600;font-size:16px}
+.samples{margin:15px 0;padding:13px 16px;background:var(--tint);border-radius:10px;border:1px solid var(--line)}
+.samples b{font-size:12px;color:var(--muted)}
+.samples code{display:block;font:14px/1.6 Consolas,monospace;overflow-wrap:anywhere;word-break:break-all;color:var(--accent)}
+.samples code+b{display:block;border-top:1px dashed var(--border);margin-top:9px;padding-top:9px}
+.packet{gap:4px}
+.packet button{flex:1;padding-block:8px;color:white;background:#3965e7;border-radius:6px}
+.packet button:nth-child(2){background:#13767a}
+.packet button:nth-child(3){background:#7450bd}
+.packet button:nth-child(4){background:#4d6282}
+.packet button[aria-pressed=true]{outline:2px solid var(--text);outline-offset:1px}
+#packetTip{margin-top:12px;min-height:50px}
+#rerun{margin-bottom:14px}
+#vault h3{margin-bottom:5px}
+#vault .full{margin-top:13px}
+#backupNote,#importWarning{font-size:13px;color:var(--warn);margin-top:6px}
+#backupCode{margin:0 0 10px;font:16px/1.5 Consolas,monospace}
+.backup-area{border-top:1px solid var(--line);margin-top:20px;padding-top:20px}
+#makeBackup:disabled{cursor:default;opacity:.52}
+@media(max-width:480px){
+  .under{justify-content:center}
+  .under-tools{width:100%;justify-content:space-between}
+  .security{display:none}
+}
+@media(max-width:960px){
+  #settings{gap:8px}
+  .toolbar{padding-inline:17px}
+  #styleBar label,#settings>.divider{display:none}
+  .analysis{flex-wrap:wrap;gap:10px}
+  #breakdown{order:3;width:100%}
+  nav{gap:17px}
+}
+@media(max-width:700px){
+  .hero{height:115px}
+  nav{gap:6px}
+  #learnBtn span{display:inline;font-size:12px}
+  #learnBtn{width:auto;padding:0 5px;gap:4px}
+  #learnBtn .i{width:17px}
+  nav .divider{display:none}
+  .toolbar{flex-wrap:wrap;padding:10px 13px;gap:9px}
+  .modes,.modes button{flex:1}
+  .modes{flex-basis:100%}
+  #settings,#readBar{width:100%;justify-content:space-between}
+  #readBar label{display:block}
+  #readBar #identified:empty{display:none}
+  #identified:not(:empty)+label{display:none}
+  .kind button{font-size:13px;padding:0 11px;min-height:31px}
+  .layers select{width:69px;padding-left:8px}
+  #settings select{height:36px}
+  .preview{max-width:9em}
+  #customBar{gap:8px}
+  #carry{margin-left:auto}
+  .analysis{padding:13px;margin-top:10px;border-radius:13px;font-size:12px}
+  #breakdown{gap:5px}
+  #breakdown span{padding:3px 6px}
+  .pills{gap:6px}
+  .pills button{font-size:12px;padding:7px 8px}
+  .table-id{gap:9px;flex-wrap:wrap}
+  #indexCode{min-width:154px;font-size:14px}
+  .steps{gap:6px}
+  .steps button{font-size:13px}
+  .lab h3{font-size:17px}
+  .lab .primary{padding-inline:14px}
+  .lab-foot span{max-width:14em}
+  .bytes code{font-size:12px}
+}
+@media(max-width:390px){
+  nav{gap:2px}
+  #learnBtn .i{display:none}
+  .kind button{padding-inline:8px}
+  .kind button .i{display:none}
+  #settings{gap:5px}
+  #styleBar .select select{width:102px;padding-left:10px}
+  #styleBar .select .i:first-child{display:none}
+  #carry{margin-left:0}
+  .preview{max-width:5em}
+  .table-id label{display:none}
+  #indexCode{min-width:142px}
+}</style>
 </head>
 <body>
   <header>
     <div class="wrap navbar">
       <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="38" height="38" fill="none" aria-hidden="true"><defs><linearGradient id="mark" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#5598ff"/><stop offset="1" stop-color="#2346ef"/></linearGradient></defs><rect x="1" y="1" width="38" height="38" rx="11" fill="url(#mark)"/><path d="M8 11.5h24L20 21Z" fill="white"/><path d="M8 15l12 9.5L32 15v12a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2Z" fill="#bcdbff"/><path d="M8 27v-1l8.6-4.3 3.4 2.8L32 15v12a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2Z" fill="white"/></svg><span>密笺</span><span class="brand-en">MIJIAN</span></div>
       <nav aria-label="工具">
+        <button id="learnBtn" title="学习实验" aria-label="学习实验"><i data-i="book"></i><span>学习实验</span></button>
         <button id="charsetBtn" title="字符工具" aria-label="字符工具"><i data-i="grid"></i><span>字符工具</span></button>
         <button id="helpBtn" title="使用指南" aria-label="使用指南"><i data-i="help"></i><span>使用指南</span></button>
         <span class="divider"></span>
@@ -310,6 +442,16 @@ dialog::backdrop{background:#101c3c66;backdrop-filter:blur(4px)}
           <button id="encrypt" aria-pressed="true"><i data-i="lock"></i>加密</button>
           <button id="decrypt" aria-pressed="false"><i data-i="unlock"></i>解密</button>
         </div>
+        <div id="settings">
+        <div class="kind" role="group" aria-label="加密模式">
+          <button id="normal" aria-pressed="true">普通</button>
+          <button id="super" aria-pressed="false"><i data-i="bolt"></i>超级</button>
+        </div>
+        <div class="select layers"><select id="layers" aria-label="基础加密轮次">
+          <option value="1">1 轮</option><option value="3">3 轮</option><option value="5">5 轮</option>
+          <option value="7">7 轮</option><option value="10">10 轮</option>
+        </select><i data-i="down"></i></div>
+        <span class="divider"></span>
         <div id="styleBar" class="style-bar">
           <label for="format">密文样式</label>
           <div class="select"><i data-i="type"></i>
@@ -321,14 +463,22 @@ dialog::backdrop{background:#101c3c66;backdrop-filter:blur(4px)}
             </select><i data-i="down"></i>
           </div>
         </div>
+        </div>
         <div id="readBar" class="style-bar" hidden>
+          <span id="identified"></span>
           <label for="readFormat">解密格式</label>
           <div class="select"><i data-i="scan"></i>
             <select id="readFormat" aria-label="解密格式"><option value="auto">自动识别</option><option value="mobile">旧手机版</option></select><i data-i="down"></i>
           </div>
         </div>
       </div>
-      <div id="customBar" class="extra" hidden><span>自定义字符表会公开附在密文中，请勿填入敏感内容。</span><button id="editTable" class="link">编辑字符表</button></div>
+      <div id="customBar" class="extra" hidden>
+        <button id="editTable" class="link"><i data-i="grid"></i>编辑字符表</button>
+        <span class="preview" id="tablePreview"></span>
+        <label id="carry"><select id="storageMode" aria-label="如何携带字符表"><option value="portable">随文精简</option><option value="id">仅带索引</option></select></label>
+        <span id="storageHint"></span>
+      </div>
+      <div id="needTable" class="extra" hidden><span id="missingInfo"></span><button id="provideTable" class="link">导入字符表</button></div>
       <div id="legacyBar" class="extra" hidden>
         <div class="legacy-row">
           <label>原模式<select id="legacyMode"><option value="plain">普通</option><option value="super">超级</option></select></label>
@@ -396,39 +546,134 @@ dialog::backdrop{background:#101c3c66;backdrop-filter:blur(4px)}
       </div>
       <div id="notice" role="alert" hidden></div>
     </section>
+    <section class="analysis" aria-label="实时字符分析">
+      <strong><i data-i="chart"></i>字符分析</strong><div id="breakdown"></div>
+      <span id="metrics"></span>
+    </section>
     <div class="under">
       <div class="security"><i data-i="shield"></i><span>本地处理</span><b>·</b><span id="securityText">AES-256-GCM</span></div>
       <div class="under-tools">
+        <button id="backup" title="个人备份与恢复"><i data-i="archive"></i>备份与恢复</button>
+        <span class="divider"></span>
         <button id="share" title="生成单独加密的授权副本"><i data-i="share"></i>授权分享</button>
         <span class="divider"></span>
         <button id="clear"><i data-i="trash"></i>全部清空</button>
       </div>
     </div>
   </main>
+  <dialog id="lesson" aria-labelledby="lessonTitle">
+    <div class="dialog-head"><h2 id="lessonTitle"><i data-i="book"></i>学习实验</h2><button class="icon-btn" data-close aria-label="关闭"><i data-i="close"></i></button></div>
+    <div class="dialog-body lab">
+      <div class="steps" role="group" aria-label="实验步骤">
+        <button id="step0" aria-pressed="true">01　编码</button>
+        <button id="step1" aria-pressed="false">02　加密</button>
+        <button id="step2" aria-pressed="false">03　还原</button>
+      </div>
+      <section id="part0">
+        <h3>两个字符，占几个字节？</h3>
+        <p>试着切换示例。浏览器先用 UTF-8 把文字变成字节。下面每个两位的十六进制数代表一个字节。</p>
+        <div class="pills" id="samples"><button>Hi</button><button>你好</button><button>你好 ↵</button><button>🌙</button></div>
+        <div class="bytes" id="byteGrid"></div>
+        <div class="formula" id="byteTotal"></div>
+        <p>↵ 代表一个换行。知道编码规则就能把这些字节还原成文字，整个过程不需要口令。</p>
+      </section>
+      <section id="part1" hidden>
+        <h3>相同的原文和口令，结果会一样吗？</h3>
+        <p id="labSetup"></p>
+        <div class="samples"><b>第一次</b><code id="a"></code><b>第二次</b><code id="b"></code></div>
+        <button class="link" id="rerun"><i data-i="dice"></i>重做第二次</button>
+        <p>每次加密都会随机生成盐和初始向量。PBKDF2 用口令和盐派生出 256 位密钥，AES-GCM 用这把密钥和初始向量加密并生成认证标签。</p>
+        <div class="formula" id="packetSize"></div>
+        <div class="packet" id="packet" role="group" aria-label="点击查看各段作用">
+          <button>盐</button><button>IV</button><button>密文</button><button>标签</button>
+        </div>
+        <p id="packetTip" aria-live="polite"></p>
+      </section>
+      <section id="part2" hidden>
+        <h3>收件人怎样读到原文？</h3>
+        <p>用刚才的第一条示例密文试一遍。收件人取出盐和初始向量，用同一口令派生密钥。浏览器验证认证标签，成功后再将字节按 UTF-8 读成文字。</p>
+        <div class="samples"><b>第一条密文</b><code id="lessonCipher"></code></div>
+        <button class="secondary" id="readDemo">用示例口令解密</button>
+        <div class="formula" role="status" id="readout">等待验证</div>
+        <p id="encodingNote"></p>
+        <p>汉字、外星文和标准字符都是显示方式。密文看起来更长、符号更陌生，不能据此判断加密强度。</p>
+      </section>
+      <p id="lessonError" class="error" role="alert" hidden></p>
+      <div class="lab-foot"><span>仅使用示例，与你的输入相互独立</span><button class="primary" id="advance">下一步</button></div>
+    </div>
+  </dialog>
   <dialog id="help" aria-labelledby="helpTitle">
     <div class="dialog-head"><h2 id="helpTitle">使用指南</h2><button class="icon-btn" data-close aria-label="关闭"><i data-i="close"></i></button></div>
     <div class="dialog-body guide">
       <h3>01　加密一段文字</h3>
       <p>输入原文，设置口令，然后点「加密文本」。建议使用至少 16 个字符的独立口令，或生成随机口令。请自行保管，丢失后无法找回。原文上限为 128 KiB。</p>
       <h3>02　解密与分享</h3>
-      <p>选择「解密」，粘贴带 MJ1. 前缀的完整密文并输入原口令。中间的双箭头可将结果转为输入。电脑上按 Ctrl / ⌘ + Enter 也能执行。</p>
+      <p>选择「解密」，粘贴带 MJ1. 或 MJ2. 前缀的完整密文并输入原口令。模式和轮次会自动识别。中间的双箭头可将结果转为输入。电脑上按 Ctrl / ⌘ + Enter 也能执行。</p>
+      <p>担心忘记口令时，用「备份与恢复」创建独立加密备份，把恢复码和备份文件分开保管。以后可用这两样读回副本。仅剩原密文时，无法补办恢复码。</p>
       <p>需要他人协助时，用「授权分享」生成单独的副本和分享口令，分开传递。不要发送自己的原口令。</p>
-      <h3>03　密文样式</h3>
-      <p>标准字符适合复制传输。汉字、外星文和自定义样式仅改变显示方式。自定义字符表随密文公开传递，无须另存。部分聊天软件会改变特殊字符，可下载文本文件传递。</p>
+      <h3>03　模式与字符表</h3>
+      <p>普通模式默认 1 轮。超级模式在所选轮次上额外执行 3 轮，并默认使用外星文。每增加一轮会增加 16 字节，多轮不能代替长口令。可在字符分析栏查看实际轮次。</p>
+      <p>样式只影响显示。默认的「随文精简」会省略可自动补齐的部分，必要的字符表内容公开附在密文中。「仅带索引」需要接收者另行导入同一张表。请先导出备份，索引码不能还原字符表。特殊字符建议用文件传递。</p>
+      <p>只有手动保存的表会进入浏览器本地库，换浏览器、清除网站数据或更换离线文件位置都可能导致无法读取。全部清空会保留本地库，删除请在库中操作。字符数按 Unicode 码点统计，含换行和空格。</p>
       <h3>04　旧版兼容</h3>
       <p>旧手机版密文请选择「解密 → 旧手机版」，使用当时的模式、轮次、字符表和口令。旧格式不能判断口令正确与否。旧桌面版可能混入额外内容，本页不支持可靠还原。</p>
       <h3>本地与隐私</h3>
-      <p>新版使用 Web Crypto、AES-256-GCM 与 PBKDF2-SHA-256（60 万次）。页面不会上传或保存内容。复制和下载会在设备上留下副本。「全部清空」只清空页面，无法清除剪贴板或下载记录。</p>
+      <p>新版使用 Web Crypto、AES-256-GCM 与 PBKDF2-SHA-256（60 万次）。页面不会上传内容或保存口令、原文和密文。复制和下载会在设备上留下副本。「全部清空」无法清除剪贴板或下载记录。</p>
     </div>
   </dialog>
   <dialog id="editor" aria-labelledby="editorTitle">
     <div class="dialog-head"><h2 id="editorTitle">字符工具</h2><button class="icon-btn" data-close aria-label="关闭"><i data-i="close"></i></button></div>
     <div class="dialog-body">
-      <p id="tableHint">输入喜欢的字符，自动去重后用汉字补足 256 个。字符表会随密文公开，请勿输入敏感内容。</p>
-      <textarea id="table" class="field" rows="6" maxlength="4096" aria-label="字符表" spellcheck="false" autocomplete="off"></textarea>
+      <p id="tableHint"></p>
+      <div class="pills" id="presets">
+        <button id="mix"><i data-i="dice"></i>随机混合</button><button id="alien">外星文</button><button id="han">随机汉字</button>
+        <button id="extract"><i data-i="text"></i>文章取字</button>
+      </div>
+      <section id="articleBox" hidden>
+        <label for="article">粘贴文章，按首次出现顺序提取汉字</label>
+        <textarea id="article" class="field" rows="3" placeholder="可混入英文、数字、标点，生成时自动过滤…" spellcheck="false" autocomplete="off"></textarea>
+        <div class="stats"><span id="hanStats"></span><button id="fromText" class="link">生成 256 字表</button></div>
+      </section>
+      <textarea id="table" class="field" rows="5" maxlength="4096" aria-label="字符表" spellcheck="false" autocomplete="off"></textarea>
       <div class="stats"><span id="stats"></span><button class="link" id="copyTable"><i data-i="copy"></i>复制</button></div>
-      <div class="buttons"><button class="secondary" id="fillTable">去重并补齐</button><button class="secondary" id="resetTable">恢复默认</button><button id="applyTable" class="primary">应用字符表</button></div>
+      <div class="pills">
+        <button id="fillTable">去重并补齐</button><button id="validateTable">验证字符表</button><button id="resetTable">恢复默认</button>
+        <button id="importTable">导入文件</button><button id="exportTable">导出文件</button>
+        <input type="file" id="file" accept="text/plain,.txt" hidden>
+      </div>
+      <div class="table-id">
+        <label for="indexCode">索引码</label>
+        <input id="indexCode" class="field" autocomplete="off" placeholder="自动生成或粘贴索引码" maxlength="80" spellcheck="false">
+        <button class="link" id="copyIndex">复制</button><button class="link" id="loadIndex">按码加载</button>
+      </div>
+      <details id="library"><summary id="libraryCount">本地字符表</summary><div id="inventory"></div></details>
+      <div class="buttons"><button class="secondary" id="saveTable">保存到本地</button><button id="applyTable" class="primary">应用字符表</button></div>
       <p class="error" id="tableError" role="alert" hidden></p>
+    </div>
+  </dialog>
+  <dialog id="vault" aria-labelledby="backupTitle">
+    <div class="dialog-head"><h2 id="backupTitle"><i data-i="archive"></i>个人备份与恢复</h2><button class="icon-btn" data-close aria-label="关闭"><i data-i="close"></i></button></div>
+    <div class="dialog-body">
+      <h3>已忘记口令？</h3>
+      <p>如果曾在这里创建个人备份，请导入当时的备份文件，再用配套的恢复码解密。恢复码只对该备份有效，不能解开原密文或找回旧口令。</p>
+      <button class="secondary full" id="pickBackup"><i data-i="upload"></i>导入个人备份文件</button>
+      <input type="file" id="backupFile" accept=".txt,text/plain" hidden>
+      <p id="importWarning" hidden>导入将替换当前输入和结果，并清空口令。请先保存需要的内容。</p>
+      <section class="backup-area">
+        <h3>趁原文还在，留一份备份</h3>
+        <p id="backupNote"></p>
+        <div id="backupStart">
+          <p>本机将用随机恢复码单独加密一份原文。请把文件和恢复码保存在不同位置。任何人同时拿到两者都能读到这份原文。</p>
+          <button class="primary full" id="makeBackup">为当前原文生成独立备份</button>
+        </div>
+        <div id="backupDone" hidden>
+          <button class="secondary full" id="saveBackup"><i data-i="download"></i>1　下载加密备份</button>
+          <div class="stats"><label for="backupCode">2　另存恢复码</label><button class="link" id="copyBackup"><i data-i="copy"></i>复制恢复码</button></div>
+          <input class="field" id="backupCode" readonly autocomplete="off" spellcheck="false">
+          <p>请确认备份已下载，并把恢复码保存到密码管理器。关闭此窗口后，页面会清除临时备份和恢复码。</p>
+        </div>
+      </section>
+      <p id="backupError" class="error" role="alert" hidden></p>
     </div>
   </dialog>
   <dialog id="grant" aria-labelledby="grantTitle">
@@ -458,7 +703,7 @@ const Mijian = (() => {
   const dec = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
   const limit = 128 * 1024;
   const iterations = 600000;
-  const maxPacket = limit + 16 + 12 + 16;
+  const maxPacket = limit + 28 + 13 * 16;
   const alphabet = (start, n) => Array.from({ length: n }, (_, i) => String.fromCodePoint(start + i)).join('');
   const tables = Object.freeze({
     H: alphabet(0x4e00, 256),
@@ -526,7 +771,41 @@ const Mijian = (() => {
   function params(iv, header) {
     return { name: 'AES-GCM', iv, tagLength: 128, additionalData: enc.encode(header) };
   }
-  async function seal(text, value, style = 'S', custom = '') {
+  async function tableId(value) {
+    if (!globalThis.crypto?.subtle) fail('当前浏览器不支持字符表索引，请使用现代浏览器。');
+    const digest = await crypto.subtle.digest('SHA-256', enc.encode(value));
+    return base64url(new Uint8Array(digest, 0, 12));
+  }
+  // A portable custom table only needs the prefix that differs from auto-fill.
+  function portablePrefix(table) {
+    let n = 256;
+    const builtin = new Set(tables.H);
+    while (n > 0 && builtin.has(table[n-1])) {
+      const trial = table.slice(0,n-1).join('');
+      if (makeTable(trial) !== table.join('')) break;
+      n--;
+    }
+    return n + '.' + table.slice(0,n).join('');
+  }
+  function describe(source) {
+    if (/^MJ1\.[SHXC]\./.test(source)) {
+      return {version:1, style:source[4], layers:1, superMode:false, offset:6};
+    }
+    const match = /^MJ2\.([SHXCI])([NP])(10|[1357])\./.exec(source);
+    if (!match) return null;
+    const superMode = match[2] === 'P';
+    const offset = match[0].length;
+    const id = match[1] === 'I' ? /^([A-Za-z0-9_-]{16})\./.exec(source.slice(offset,offset+17))?.[1] : '';
+    if (match[1] === 'I' && !id) return null;
+    return {version:2, style:match[1], layers:Number(match[3])+(superMode ? 3 : 0), superMode, offset, id};
+  }
+  function layerParams(iv, header, layer) {
+    // A fresh salt and IV per message. Consecutive layers use distinct nonces.
+    const nonce = iv.slice();
+    nonce[11] = (nonce[11] + layer) % 256;
+    return params(nonce,header);
+  }
+  async function seal(text, value, style = 'S', custom = '', options = {}) {
     if (!text) fail('请先输入原文。');
     if (text.length > limit) fail('原文超出 128 KiB，请分段加密。');
     const input = enc.encode(text);
@@ -534,24 +813,50 @@ const Mijian = (() => {
     if (dec.decode(input) !== text) fail('原文中含有不完整的字符，请重新输入。');
     checkPassword(value, true);
     if (!['S', 'H', 'X', 'C'].includes(style)) fail('请选择密文样式。');
+    const {rounds=1, superMode=false, indexed=false} = options;
+    if (![1,3,5,7,10].includes(rounds)) fail('请选择有效轮次。');
+    const layers = rounds + (superMode ? 3 : 0);
+    if (style === 'C' && !indexed && custom === tables.H) style = 'H';
+    if (style === 'C' && !indexed && custom === tables.X) style = 'X';
     const table = style === 'C' ? checkTable(custom) : Array.from(tables[style] || '');
-    const header = 'MJ1.' + style + '.' + (style === 'C' ? base64url(enc.encode(custom)) + '.' : '');
+    const tag = style === 'C' && indexed ? 'I' : style;
+    let header = layers === 1 && style !== 'C' ? 'MJ1.' + style + '.' :
+      'MJ2.' + tag + (superMode ? 'P' : 'N') + rounds + '.';
+    if (tag === 'I') header += await tableId(custom) + '.';
+    if (tag === 'C') header += portablePrefix(table);
     const salt = random(16), iv = random(12);
     const key = await derive(value, salt);
-    const encrypted = await crypto.subtle.encrypt(params(iv, header), key, input);
+    let encrypted = input;
+    for (let i=0; i<layers; i++) {
+      encrypted = await crypto.subtle.encrypt(layerParams(iv,header,i), key, encrypted);
+    }
     const packet = new Uint8Array(28 + encrypted.byteLength);
     packet.set(salt); packet.set(iv, 16); packet.set(new Uint8Array(encrypted), 28);
     return header + (style === 'S' ? base64url(packet) : mapBytes(packet, table));
   }
-  async function open(text, value) {
+  async function open(text, value, suppliedTable = '') {
     if (!text) fail('请先输入密文。');
     if (text.length > maxPacket * 2 + 2048) invalid();
     const source = text.trim();
-    if (!source.startsWith('MJ1.')) fail('新版密文以 MJ1. 开头。旧手机版密文请在右上角切换解密格式。');
-    if (!/^MJ1\.[SHXC]\./.test(source)) invalid();
-    const style = source[4];
-    let offset = 6, table = tables[style];
-    if (style === 'C') {
+    if (!/^MJ[12]\./.test(source)) fail('密文应以 MJ1. 或 MJ2. 开头。旧手机密文请切换解密格式。');
+    const info = describe(source);
+    if (!info) invalid();
+    const {style, layers, id, version} = info;
+    let offset = info.offset, table = tables[style];
+    if (style === 'I') {
+      if (!suppliedTable || await tableId(suppliedTable) !== id) fail('需要匹配的字符表，请导入编号为 ' + id + ' 的字符表。');
+      checkTable(suppliedTable);
+      table = suppliedTable;
+      offset += id.length + 1;
+    } else if (style === 'C' && version === 2) {
+      const token = /^(\d{1,3})\./.exec(source.slice(offset,offset+4));
+      if (!token || Number(token[1])>256) invalid();
+      offset += token[0].length;
+      const prefix = Array.from(source.slice(offset,offset+512)).slice(0,Number(token[1])).join('');
+      if (!prefix || !Array.from(prefix).every(isSymbol) || new Set(prefix).size !== Number(token[1])) invalid();
+      table = makeTable(prefix);
+      offset += prefix.length;
+    } else if (style === 'C') {
       const sep = source.indexOf('.', offset);
       if (sep < 0 || sep > 1372) invalid();
       try { table = dec.decode(unbase64url(source.slice(offset, sep))); checkTable(table); }
@@ -561,11 +866,14 @@ const Mijian = (() => {
     const header = source.slice(0, offset);
     const body = source.slice(offset);
     const data = style === 'S' ? unbase64url(body) : unmap(body, Array.from(table));
-    if (data.length < 45 || data.length > maxPacket) invalid();
+    if (data.length < 29 + layers*16 || data.length > limit + 28 + layers*16) invalid();
     checkPassword(value, false);
     const key = await derive(value, data.subarray(0, 16));
     try {
-      const plain = await crypto.subtle.decrypt(params(data.subarray(16, 28), header), key, data.subarray(28));
+      let plain = data.subarray(28);
+      for (let i=layers-1; i>=0; i--) {
+        plain = await crypto.subtle.decrypt(layerParams(data.subarray(16,28),header,i),key,plain);
+      }
       return dec.decode(plain);
     } catch {
       fail('无法解密，请检查口令是否正确、密文是否完整。');
@@ -574,7 +882,7 @@ const Mijian = (() => {
   // Read-only compatibility with the original mobile page. No authenticity check existed.
   function openMobile(source, value, rounds, superMode, table = legacyTable) {
     if (!source) fail('请先输入旧版手机密文。');
-    if (source.trimStart().startsWith('MJ1.')) fail('这是新版密文，请切换到「自动识别」。');
+    if (/^MJ[12]\./.test(source.trimStart())) fail('这是新版密文，请切换到「自动识别」。');
     if (!value) fail('请输入旧版加密时使用的口令。');
     if (source.length > limit * 2 || source.length % 2) fail('旧版密文长度异常，请检查输入。');
     if (table.length !== 256 || new Set(table).size !== 256) fail('请输入旧版使用的 256 字符表。');
@@ -588,7 +896,7 @@ const Mijian = (() => {
     }
     return new TextDecoder('utf-16le', { ignoreBOM: true }).decode(bytes);
   }
-  return Object.freeze({ seal, open, openMobile, password, makeTable, checkTable, legacyTable, limit });
+  return Object.freeze({ seal, open, openMobile, password, makeTable, checkTable, tableId, describe, legacyTable, limit });
 })();
 if (typeof module !== 'undefined') module.exports = Mijian;</script>
   <script>(() => {
@@ -596,6 +904,11 @@ if (typeof module !== 'undefined') module.exports = Mijian;</script>
   const $ = id => document.getElementById(id);
   const input = $('input'), output = $('output'), pass = $('pass');
   const icons = {
+    archive:'M3 4h18v4H3z M5 8v12h14V8 M10 12h4',
+    upload:'M12 16V3m-5 5 5-5 5 5M4 16v4h16v-4',
+    book:'M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 1Zm0 0v14',
+    bolt:'M13 2 4 14h7l-1 8L20 9h-8Z',
+    chart:'M4 20v-6m5 6V5m6 15V9m5 11V3',
     grid: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
     help: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M9 9a3 3 0 1 1 5 2.24C12.6 12.25 12 12.5 12 14 M12 17h.01',
     github: 'M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.04-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.76 2.7 1.25 3.36.95.1-.74.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.12-3.05 0 0 .96-.31 3.16 1.18a10.96 10.96 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.44-2.7 5.4-5.27 5.69.41.35.78 1.05.78 2.13v3.17c0 .31.21.67.79.56A11.5 11.5 0 0 0 12 .7Z',
@@ -637,7 +950,38 @@ if (typeof module !== 'undefined') module.exports = Mijian;</script>
   let encrypting = true, revision = 0, busy = false, toastTimer;
   let customTable = Mijian.makeTable(''), mobileTable = Mijian.legacyTable;
   const mobile = () => !encrypting && $('readFormat').value === 'mobile';
-  const defaultLabel = () => encrypting ? '加密文本' : '解密文本';
+  let superMode = false, previousStyle = 'S', supplied = '';
+  const defaultLabel = () => encrypting ? (superMode ? '超级加密' : '加密文本') : '解密文本';
+  const info = () => !encrypting && !mobile() ? Mijian.describe(input.value.trim()) : null;
+  const matches = (table, id) => table && id && table.id === id ? table.value : '';
+  const tableFor = id => matches(supplied, id) || readLibrary()[id] || '';
+  function analyze() {
+    const text = input.value;
+    const list = {汉字:0,英文:0,数字:0,标点:0,表情:0,空白:0,其他:0};
+    for (const ch of text) {
+      if (/\p{Unified_Ideograph}/u.test(ch)) list.汉字++;
+      else if (/[A-Za-z]/.test(ch)) list.英文++;
+      else if (/\p{Nd}/u.test(ch)) list.数字++;
+      else if (/\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(ch)) list.表情++;
+      else if (/\p{P}/u.test(ch)) list.标点++;
+      else if (/\s/u.test(ch)) list.空白++;
+      else list.其他++;
+    }
+    const items = Object.entries(list).filter(([k,n]) => n || !text && k !== '其他');
+    $('breakdown').replaceChildren(...items.map(([k,n])=>{
+      const el = document.createElement('span');
+      el.textContent = k + ' ' + n;
+      el.classList.toggle('active',Boolean(n)); return el;
+    }));
+    const current = info();
+    const layers = encrypting ? +$('layers').value + (superMode ? 3 : 0) :
+      mobile() ? +$('rounds').value + ($('legacyMode').value === 'super' ? 3 : 0) : current?.layers;
+    const bytes = new TextEncoder().encode(text).length.toLocaleString('zh-CN');
+    $('metrics').textContent = bytes + ' B' + (layers ? '  ·  共 ' + layers + ' 轮' : '');
+    $('identified').textContent = current ? (current.superMode ? '超级' : '普通') + ' · ' + current.layers + ' 轮' : '';
+    $('needTable').hidden = !current?.id;
+    if (current?.id) $('missingInfo').textContent = (tableFor(current.id) ? '已加载字符表 ' : '需要字符表 ') + current.id;
+  }
   function toast(message) {
     clearTimeout(toastTimer);
     const layer = document.querySelector('dialog[open]') || document.body;
@@ -666,6 +1010,7 @@ if (typeof module !== 'undefined') module.exports = Mijian;</script>
     $('inCount').textContent = counter(input.value);
     $('sample').hidden = !!input.value || !encrypting;
     $('clearInput').hidden = !input.value;
+    analyze();
   }
   function setVisibility(show) {
     pass.type = show ? 'text' : 'password';
@@ -681,10 +1026,16 @@ if (typeof module !== 'undefined') module.exports = Mijian;</script>
   function renderMode() {
     $('encrypt').setAttribute('aria-pressed', String(encrypting));
     $('decrypt').setAttribute('aria-pressed', String(!encrypting));
-    $('styleBar').hidden = !encrypting;
+    $('settings').hidden = !encrypting;
+    $('normal').setAttribute('aria-pressed',String(!superMode));
+    $('super').setAttribute('aria-pressed',String(superMode));
+    $('layers').title = superMode ? '超级模式额外加 3 轮' : '基础加密轮次';
     $('readBar').hidden = encrypting;
     $('legacyBar').hidden = !mobile();
     $('customBar').hidden = !encrypting || $('format').value !== 'C';
+    $('tablePreview').textContent = Array.from(customTable).slice(0,12).join('') + '…';
+    $('storageHint').textContent = $('storageMode').value === 'id' ? '请先备份字符表。跨设备解密需另行导入。' :
+      (customTable === Mijian.makeTable('') ? '默认字符表无需随附。' : '只附必要的公开字符，自动补齐其余部分。');
     $('inTitle').textContent = encrypting ? '原文' : '密文';
     $('outTitle').textContent = encrypting ? '密文' : '原文';
     $('inTitle').previousElementSibling.replaceWith(icon(encrypting ? 'text' : 'cipher'));
@@ -718,9 +1069,14 @@ if (typeof module !== 'undefined') module.exports = Mijian;</script>
     notice(); renderResult();
     try {
       let result;
-      if (encrypting) result = await Mijian.seal(input.value, pass.value, $('format').value, customTable);
+      if (encrypting) {
+        const indexed = $('format').value === 'C' && $('storageMode').value === 'id';
+        const opts = {rounds:Number($('layers').value), superMode, indexed};
+        result = await Mijian.seal(input.value,pass.value,$('format').value,customTable,opts);
+        if (indexed && revision === token) supplied = {id:Mijian.describe(result).id,value:customTable};
+      }
       else if (mobile()) result = Mijian.openMobile(input.value, pass.value, Number($('rounds').value), $('legacyMode').value === 'super', mobileTable);
-      else result = await Mijian.open(input.value, pass.value);
+      else result = await Mijian.open(input.value, pass.value, info()?.id ? tableFor(info().id) : '');
       if (token !== revision) return;
       renderResult(result);
       if (encrypting && pass.dataset.random === 'yes') notice('请复制并妥善保存随机口令，页面关闭后无法找回。', true);
@@ -754,12 +1110,24 @@ if (typeof module !== 'undefined') module.exports = Mijian;</script>
       input.value = text; changed(); input.focus();
     } catch { input.focus(); toast('请长按输入框或使用 Ctrl / ⌘ + V 粘贴'); }
   });
-  click('download', () => {
-    if (!output.value) return;
+  function download(text,filename) {
+    if (!text) return;
     const link = document.createElement('a');
-    const url = URL.createObjectURL(new Blob([output.value], {type:'text/plain;charset=utf-8'}));
-    link.href = url; link.download = encrypting ? '密笺-密文.txt' : '密笺-原文.txt';
+    const url = URL.createObjectURL(new Blob([text], {type:'text/plain;charset=utf-8'}));
+    link.href = url; link.download = filename;
     link.click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }
+  click('download', () => download(output.value,encrypting ? '密笺-密文.txt' : '密笺-原文.txt'));
+  click('super', () => {
+    if (superMode) return;
+    previousStyle = $('format').value; superMode = true;
+    $('format').value = 'X'; renderMode(); toast('已切换外星文，额外加密 3 轮');
+  });
+  click('normal', () => {
+    if (!superMode) return;
+    superMode = false;
+    if ($('format').value==='X') $('format').value = previousStyle;
+    renderMode();
   });
   click('encrypt', () => mode(true));
   click('decrypt', () => mode(false));
@@ -783,7 +1151,8 @@ if (typeof module !== 'undefined') module.exports = Mijian;</script>
   input.addEventListener('input', changed);
   pass.addEventListener('input', () => { pass.dataset.random = ''; generator(); changed(); });
   $('readFormat').addEventListener('change', renderMode);
-  for (const id of ['legacyMode','rounds']) $(id).addEventListener('change', changed);
+  for (const id of ['legacyMode','rounds','layers']) $(id).addEventListener('change', changed);
+  $('storageMode').addEventListener('change',renderMode);
   $('format').addEventListener('change', () => {
     renderMode();
     if ($('format').value === 'C') editTable(false);
@@ -792,6 +1161,9 @@ if (typeof module !== 'undefined') module.exports = Mijian;</script>
     pass.dataset.random = '';
     for (const field of [input, pass, $('table'), $('sharedText'), $('sharedPass')]) field.value = '';
     customTable = Mijian.makeTable(''); mobileTable = Mijian.legacyTable;
+    supplied = ''; superMode = false; previousStyle = 'S';
+    $('layers').value = '1'; $('storageMode').value = 'portable';
+    $('article').value = $('indexCode').value = '';
     $('format').value = 'S'; $('readFormat').value = 'auto';
     $('legacyMode').value = 'plain'; $('rounds').value = '5';
     setVisibility(false); renderMode();
@@ -809,45 +1181,174 @@ if (typeof module !== 'undefined') module.exports = Mijian;</script>
   });
   document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => btn.closest('dialog').close()));
   click('helpBtn', () => $('help').showModal());
-  let editingOld = false;
-  function stats() {
+  let editingOld = false, wanted = '', changeId = 0;
+  const savedKey = 'mijian.tables.v2';
+  function readLibrary(key = savedKey) {
+    try {
+      const data = JSON.parse(localStorage.getItem(key) || '{}');
+      if (data && typeof data === 'object') return Object.fromEntries(Object.entries(data)
+        .filter(([k,v]) => /^[a-zA-Z0-9+/_=-]{1,80}$/.test(k) && typeof v === 'string' && v.length<=512));
+    } catch {}
+    return {};
+  }
+  function message(text = '') {
+    $('tableError').textContent = text;
+    $('tableError').hidden = !text;
+  }
+  function validate(value) {
+    if (editingOld) {
+      if (value.length!==256 || new Set(value).size!==256) throw Error('旧表需要 256 个不重复的字符，不支持扩展字符。');
+    } else Mijian.checkTable(value);
+  }
+  async function stats() {
+    const seq = ++changeId;
     const value = $('table').value;
-    $('stats').textContent = counter(value) + ' · ' + new Set(value).size + ' 个不重复';
-    $('tableError').hidden = true;
+    $('indexCode').value = '';
+    $('stats').textContent = count(value) + ' 字符 · ' + new Set(value).size + ' 个不重复';
+    message();
+    try { validate(value); } catch { return; }
+    try {
+      const code = await Mijian.tableId(value);
+      if (seq === changeId) $('indexCode').value = code;
+    } catch (error) { message(error.message); }
+  }
+  function setTable(value) { $('table').value = value; stats(); }
+  function updateLibrary() {
+    const local = readLibrary();
+    const entries = Object.entries({...readLibrary('savedCharsets'),...local});
+    $('libraryCount').textContent = '本地字符表 · ' + entries.length;
+    const panel = $('inventory');
+    panel.replaceChildren();
+    if (!entries.length) panel.textContent = '没有已保存的表。仅在本浏览器保存，可导出文件备份。';
+    for (const [id,value] of entries) {
+      const row = document.createElement('div');
+      const load = document.createElement('button');
+      load.textContent = id + '  ' + Array.from(value).slice(0,8).join('') + '…';
+      load.onclick = () => { setTable(value); toast('已载入，请确认后应用'); };
+      row.append(load);
+      if (Object.hasOwn(local,id)) {
+        const remove = document.createElement('button');
+        remove.textContent = '移除';
+        remove.onclick = () => {
+          if (remove.textContent === '移除') { remove.textContent = '确认移除'; return; }
+          try {
+            const saved = readLibrary(); delete saved[id];
+            localStorage.setItem(savedKey,JSON.stringify(saved)); updateLibrary(); analyze();
+          } catch { message('无法修改本地库，请检查浏览器存储设置。'); }
+        };
+        row.append(remove);
+      }
+      panel.append(row);
+    }
   }
   function editTable(old) {
     editingOld = old;
-    $('table').value = old ? mobileTable : customTable;
-    $('editorTitle').textContent = old ? '旧手机版字符表' : '字符工具';
-    $('tableHint').textContent = old ? '请粘贴当时使用的完整字符表，保持原顺序。默认表适用于未更改字符表的旧手机版。' : '输入喜欢的字符，自动去重后用汉字补足 256 个。字符表会随密文公开，请勿输入敏感内容。';
-    $('fillTable').hidden = old;
-    stats(); $('editor').showModal();
+    wanted = info()?.id || '';
+    $('editorTitle').textContent = old ? '旧手机版字符表' : wanted ? '导入解密字符表' : '字符工具';
+    $('tableHint').textContent = old ? '按原顺序粘贴旧表，或从同一浏览器的本地库选择。' : wanted ?
+      '请提供索引码为 ' + wanted + ' 的字符表，导入后点击应用。' :
+      '选择 256 个不重复的字符。随文模式会公开部分或全部字符表，请勿使用敏感内容。';
+    $('fillTable').hidden = $('presets').hidden = old || !!wanted;
+    $('articleBox').hidden = true; $('library').open = false;
+    updateLibrary(); setTable(old ? mobileTable : wanted ? tableFor(wanted) : customTable);
+    $('editor').showModal();
   }
   click('charsetBtn', () => editTable(mobile()));
   click('editTable', () => editTable(false));
   click('legacyTableBtn', () => editTable(true));
-  $('table').addEventListener('input', stats);
-  click('fillTable', () => { $('table').value = Mijian.makeTable($('table').value); stats(); });
+  click('provideTable', () => editTable(false));
+  $('table').addEventListener('input',stats);
+  $('indexCode').addEventListener('input',()=>{ changeId++; });
+  click('fillTable', () => setTable(Mijian.makeTable($('table').value)));
   click('copyTable', () => copy($('table'), '字符表'));
-  click('resetTable', () => { $('table').value = editingOld ? Mijian.legacyTable : Mijian.makeTable(''); stats(); });
-  click('applyTable', () => {
+  click('copyIndex', () => $('indexCode').value ? copy($('indexCode'),'索引码') : message('请先生成有效的字符表。'));
+  click('resetTable', () => setTable(editingOld ? Mijian.legacyTable : Mijian.makeTable('')));
+  click('validateTable', () => {
+    try { validate($('table').value); stats(); toast('验证通过，256 个字符均不重复'); }
+    catch (error) { message(error.message); }
+  });
+  click('loadIndex', () => {
+    const id = $('indexCode').value.trim();
+    const store = {...readLibrary('savedCharsets'), ...readLibrary()};
+    if (Object.hasOwn(store,id)) { setTable(store[id]); toast('已从本地加载'); }
+    else message('本地未保存该索引对应的表。请从原设备导出并导入字符表文件。');
+  });
+  click('saveTable',async()=>{
+    const value = $('table').value;
+    try { validate(value); } catch (error) { message(error.message); return; }
+    try {
+      const id = await Mijian.tableId(value);
+      if (value !== $('table').value || !$('editor').open) return;
+      localStorage.setItem(savedKey,JSON.stringify({...readLibrary(),[id]:value}));
+      $('indexCode').value = id; updateLibrary(); analyze(); message(); toast('字符表已保存到本地');
+    } catch { message('本地存储不可用，请使用「导出文件」保存。'); }
+  });
+  click('exportTable', async()=>{
+    const value = $('table').value;
+    try { validate(value); download(value,'密笺-字符表-' + await Mijian.tableId(value) + '.txt'); }
+    catch (error) { message(error.message); }
+  });
+  click('importTable', ()=>$('file').click());
+  $('file').onchange = async()=>{
+    const file = $('file').files[0]; $('file').value = '';
+    if (!file) return;
+    if (file.size>8192) { message('请导入包含 256 个字符的小型 UTF-8 文本。'); return; }
+    try {
+      const value = (await file.text()).replace(/\r?\n$/,'');
+      if (!$('editor').open) return;
+      validate(value); setTable(value); toast('已导入，点击应用生效');
+    } catch (error) { message(error.message); }
+  };
+  function shuffle(items) {
+    const x = crypto.getRandomValues(new Uint32Array(items.length));
+    for (let i=items.length-1;i>0;i--) {
+      const j = x[i]%(i+1); [items[i],items[j]]=[items[j],items[i]];
+    }
+    return items;
+  }
+  const pool = (start,n) => Array.from({length:n},(_,i)=>String.fromCodePoint(start+i));
+  const hanzi = () => shuffle(pool(0x4e00,4096));
+  const alien = () => shuffle([...pool(0x2801,255), ...pool(0x2500,128), ...pool(0x2460,60)]);
+  click('han',()=>setTable(hanzi().slice(0,256).join('')));
+  click('alien',()=>setTable(alien().slice(0,256).join('')));
+  click('mix',()=>setTable(shuffle([...pool(33,94),...hanzi().slice(0,96),...alien().slice(0,50),...pool(0x1f600,16)]).join('')));
+  function articleStats() {
+    const chars = $('article').value.match(/\p{Unified_Ideograph}/gu) || [];
+    const unique = new Set(chars);
+    $('hanStats').textContent = chars.length + ' 汉字 · 去重后 ' + unique.size + ' 字';
+    $('fromText').disabled = !unique.size;
+    return unique;
+  }
+  click('extract',()=>{ $('articleBox').hidden = !$('articleBox').hidden; articleStats(); if (!$('articleBox').hidden) $('article').focus(); });
+  $('article').addEventListener('input',articleStats);
+  click('fromText',()=>{
+    const unique = articleStats();
+    const n = Math.min(256,unique.size);
+    setTable(Mijian.makeTable(Array.from(unique).slice(0,n).join('')));
+    toast('提取 ' + n + ' 字，补齐 ' + (256-n) + ' 字');
+  });
+  click('applyTable',async()=>{
     const value = $('table').value;
     try {
-      if (editingOld) {
-        if (value.length !== 256 || new Set(value).size !== 256) throw new Error('旧版字符表需要 256 个不重复的字符，不支持表情等扩展字符。');
-        mobileTable = value;
+      validate(value);
+      if (editingOld) mobileTable = value;
+      else if (wanted) {
+        const id = await Mijian.tableId(value);
+        if (!$('editor').open || $('table').value!==value) return;
+        if (id !== wanted) throw Error('这张表与密文中的索引码不匹配，请核对文件。');
+        supplied = {id,value};
       } else {
-        Mijian.checkTable(value);
-        customTable = value;
-        $('format').value = 'C';
+        customTable = value; $('format').value = 'C';
+        if (!encrypting && output.value) input.value = output.value;
         encrypting = true;
       }
       $('editor').close(); renderMode(); toast('已应用字符表');
-    } catch (error) {
-      $('tableError').hidden = false; $('tableError').textContent = error.message;
-    }
+    } catch (error) { message(error.message); }
   });
-  $('editor').addEventListener('close', () => { $('table').value = ''; });
+  $('editor').addEventListener('close', () => {
+    changeId++; $('table').value = $('article').value = $('indexCode').value = '';
+    $('inventory').replaceChildren(); wanted = '';
+  });
   const shareSource = () => encrypting ? input.value : output.value;
   let shareRequest = 0;
   function resetGrant() {
@@ -884,8 +1385,142 @@ if (typeof module !== 'undefined') module.exports = Mijian;</script>
   });
   click('copyShared', () => copy($('sharedText'), '副本'));
   click('copyCode', () => copy($('sharedPass'), '分享口令'));
+  // Personal backups contain a new encrypted copy of an available plaintext.
+  // They never store, wrap or recover the main password.
+  let backupText = '', backupRun = 0;
+  const backupReady = () => !!output.value && !mobile();
+  function hideBackup() {
+    backupRun++;
+    backupText = $('backupCode').value = $('backupFile').value = '';
+    $('backupDone').hidden = $('backupError').hidden = true;
+    $('backupStart').hidden = false;
+  }
+  function backupError(error) {
+    $('backupError').hidden = false;
+    $('backupError').textContent = error.message;
+  }
+  click('backup',()=>{
+    hideBackup();
+    $('backupNote').textContent = backupReady() ? '当前原文共 ' + counter(shareSource()) + '。' :
+      '请先成功加密或解密一段新版消息。只有旧密文时，无法事后补办恢复码。';
+    $('importWarning').hidden = !input.value && !pass.value;
+    $('makeBackup').disabled = !backupReady();
+    $('vault').showModal();
+  });
+  $('vault').addEventListener('close',hideBackup);
+  click('makeBackup',async()=>{
+    if (!backupReady()) return;
+    const ticket = ++backupRun;
+    const token = revision;
+    $('makeBackup').disabled = true;
+    try {
+      const code = Mijian.password();
+      const encrypted = await Mijian.seal(shareSource(), code);
+      if (ticket!==backupRun || token!==revision || !$('vault').open) return;
+      backupText = encrypted;
+      $('backupCode').value = code;
+      $('backupStart').hidden = true;
+      $('backupDone').hidden = false;
+    } catch (error) { if (ticket===backupRun) backupError(error); }
+    finally { if (ticket===backupRun) $('makeBackup').disabled=false; }
+  });
+  click('saveBackup',()=>download(backupText,'密笺-个人备份-' + backupText.slice(6,14) + '.txt'));
+  click('copyBackup',()=>copy($('backupCode'),'恢复码'));
+  click('pickBackup',()=>$('backupFile').click());
+  $('backupFile').onchange = async()=>{
+    const file = $('backupFile').files[0]; $('backupFile').value = '';
+    if (!file) return;
+    const ticket = backupRun;
+    try {
+      if (file.size>180000) throw Error('文件过大，请选择密笺生成的个人备份。');
+      const source = (await file.text()).trim();
+      if (!$('vault').open || ticket!==backupRun) return;
+      if (!/^MJ1\.S\.[A-Za-z0-9_-]{60,}$/.test(source)) throw Error('请导入完整的密笺个人备份 TXT 文件。');
+      $('vault').close();
+      clearAll(); encrypting = false; input.value = source;
+      renderMode(); pass.focus();
+      notice('已导入备份。请在口令栏输入配套的恢复码，再点击「解密文本」。',true);
+    } catch (error) { if (ticket===backupRun) backupError(error); }
+  };
+  // The teaching lab only encrypts its own fixtures, never workspace values.
+  const samples = ['Hi','你好','你好\n','🌙'];
+  const demoPass = 'mijian-demo-2027';
+  const utf8 = new TextEncoder();
+  let sample = 1, chapter = 0, job = 0, first = '', second = '';
+  function showSample(n) {
+    sample = n; first = second = ''; job++;
+    Array.from($('samples').children).forEach((button,i)=>button.setAttribute('aria-pressed',String(i===n)));
+    const text = samples[n];
+    $('byteGrid').replaceChildren(...Array.from(text,ch=>{
+      const cell = document.createElement('div');
+      const sym = document.createElement('strong'), hex = document.createElement('code');
+      sym.textContent = ch === '\n' ? '↵' : ch;
+      hex.textContent = Array.from(utf8.encode(ch),b=>b.toString(16).toUpperCase().padStart(2,'0')).join(' ');
+      cell.append(sym,hex); return cell;
+    }));
+    $('byteTotal').textContent = count(text) + ' 个字符  →  ' + utf8.encode(text).length + ' 个字节';
+  }
+  const parts = [
+    '盐 · 16 字节。和口令一起参与密钥派生。它随密文传递，接收者也要用到它。',
+    '初始向量 IV · 12 字节。每次加密都要在同一把密钥下保持唯一。',
+    '密文 · 本例中与 UTF-8 原文等长。原文变长时，这一段跟着变长。',
+    '认证标签 · 16 字节。浏览器用它检查内容和经过认证的格式信息。验证失败时页面不会显示原文。'
+  ];
+  function inspectPart(n) {
+    Array.from($('packet').children).forEach((button,i)=>button.setAttribute('aria-pressed',String(i===n)));
+    $('packetTip').textContent = parts[n];
+  }
+  Array.from($('samples').children).forEach((button,i)=>button.onclick=()=>showSample(i));
+  Array.from($('packet').children).forEach((button,i)=>button.onclick=()=>inspectPart(i));
+  function demoError(error) { $('lessonError').textContent=error.message; $('lessonError').hidden=false; }
+  async function lessonStep(n,redo=false) {
+    const current = ++job;
+    const text = samples[sample], bytes = utf8.encode(text).length;
+    chapter = n;
+    $('lessonError').hidden = true;
+    for (let i=0;i<3;i++) {
+      $('part'+i).hidden = i!==n;
+      $('step'+i).setAttribute('aria-pressed',String(i===n));
+    }
+    $('lesson').scrollTop = 0;
+    $('advance').textContent = ['试试加密','试试解密','再来一次'][n];
+    $('advance').disabled = $('readDemo').disabled = $('rerun').disabled = false;
+    if (!n) return;
+    $('labSetup').textContent = '原文「' + text.replace('\n','↵') + '」和示例口令 ' + demoPass + ' 都保持不变。比较两次真实加密的结果。';
+    $('packetSize').textContent = '16 + 12 + ' + bytes + ' + 16 = ' + (bytes+44) + ' 字节';
+    inspectPart(0);
+    $('readout').textContent = '等待验证';
+    $('a').textContent = first || '正在加密…';
+    $('b').textContent = $('lessonCipher').textContent = '正在加密…';
+    $('advance').disabled = $('readDemo').disabled = $('rerun').disabled = true;
+    try {
+      const [x,y] = await Promise.all([first || Mijian.seal(text,demoPass), (!redo && second) || Mijian.seal(text,demoPass)]);
+      if (current !== job) return;
+      first = x; second = y;
+      $('a').textContent = $('lessonCipher').textContent = first; $('b').textContent = second;
+      $('encodingNote').textContent = '本例共 ' + (bytes+44) + ' 字节。Base64URL 将它们写成 ' + (first.length-6) +
+        ' 个字符，再加 MJ1.S. 的 6 个字符，共 ' + first.length + ' 个。换成内置汉字表，每字节用一个汉字，只需 ' + (bytes+50) + ' 个字符（含前缀）。';
+      $('readDemo').disabled = false;
+    } catch (error) { if (current === job) demoError(error); }
+    finally { if (current === job) $('advance').disabled = $('rerun').disabled = false; }
+  }
+  click('readDemo',async()=>{
+    const current = job;
+    try {
+      const decoded = await Mijian.open(first,demoPass);
+      if (current === job) $('readout').textContent = '验证通过，原文为「' + decoded.replace('\n','↵') + '」';
+    } catch (error) { if (current === job) demoError(error); }
+  });
+  click('rerun',()=>lessonStep(1,true));
+  click('advance',()=>{ if (chapter===2) showSample(sample); lessonStep((chapter+1)%3); });
+  for (let i=0;i<3;i++) click('step'+i,()=>lessonStep(i));
+  function startLesson() { showSample(1); lessonStep(0); $('lesson').showModal(); }
+  click('learnBtn',startLesson);
+  $('lesson').addEventListener('close',()=>{job++;});
   clearAll();
   if (location.hash === '#charset') editTable(false);
+  if (location.hash === '#learn') startLesson();
+  window.addEventListener('hashchange',()=>{ if(location.hash==='#learn' && !document.querySelector('dialog[open]')) startLesson(); });
 })();</script>
 </body>
 </html>

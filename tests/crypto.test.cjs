@@ -8,7 +8,7 @@ const custom = makeTable('🚀🌙.和✈️星星');
 for (const style of ['S','H','X','C']) {
   test(style + ' preserves Unicode, whitespace, BOM and NUL', async () => {
     const cipher = await seal(msg, pass, style, custom);
-    assert.ok(cipher.startsWith('MJ1.' + style + '.'));
+    assert.ok(cipher.startsWith(style==='C' ? 'MJ2.CN1.' : 'MJ1.' + style + '.'));
     assert.equal(await open(cipher, pass), msg);
   });
 }
@@ -22,6 +22,36 @@ test('independent messages and authenticated decoding', async () => {
   await assert.rejects(open('MJ1.C.!!.', pass));
   await assert.rejects(open('MJ1.S.###', pass));
   await assert.rejects(open('unknown', pass));
+});
+test('old MJ1 custom fixture, compact defaults and hidden line breaks', async () => {
+  const original = 'MJ1.C.' + Buffer.from(makeTable('')).toString('base64url') + '.丧仌亐习丧亞为五乄乽与丩享亽仹亂亳仞丐亨仴仍丹乱乣亣仙乫乻丩乽亍亞些丰世仑乲们乿习亍亽代么七仔乂亗亏亊';
+  assert.equal(original.length,1082);
+  assert.equal(await open(original,'demo-key-2027'),'你好\n');
+  const compact = await seal('你好\n',pass,'C',makeTable(''));
+  assert.equal(Array.from(compact).length,57);
+  assert.equal(await open(compact,pass),'你好\n');
+});
+test('an indexed message can be reopened only with its matching table and password', async () => {
+  const c = await seal(msg,pass,'C',custom,{indexed:true});
+  await assert.rejects(open(c,pass), /字符表/);
+  await assert.rejects(open(c,pass,makeTable('other')), /字符表/);
+  assert.equal(await open(c,pass,custom),msg);
+});
+for (const rounds of [1,3,5,7,10]) {
+  test('both modes, base rounds ' + rounds, async () => {
+    for (const superMode of [false,true]) {
+      const m = require('../src/crypto.js');
+      const c = await seal('文',pass,'X','',{rounds,superMode});
+      const info = m.describe(c);
+      assert.equal(info.layers,rounds+(superMode ? 3 : 0));
+      assert.equal(info.superMode,superMode);
+      assert.equal(await open(c,pass),'文');
+    }
+  });
+}
+test('rejects unknown modes, counts and truncated portable tables', async () => {
+  await assert.rejects(seal(msg,pass,'H','',{rounds:0}));
+  for (const c of ['MJ2.CN1.9.a','MJ2.HN12.xyz','MJ2.SQ3.abc','MJ2.IN1.123']) await assert.rejects(open(c,pass));
 });
 test('invalid or incomplete input never returns ciphertext', async () => {
   await assert.rejects(seal('', pass));

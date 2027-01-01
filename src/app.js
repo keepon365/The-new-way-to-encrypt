@@ -3,6 +3,11 @@
   const $ = id => document.getElementById(id);
   const input = $('input'), output = $('output'), pass = $('pass');
   const icons = {
+    archive:'M3 4h18v4H3z M5 8v12h14V8 M10 12h4',
+    upload:'M12 16V3m-5 5 5-5 5 5M4 16v4h16v-4',
+    book:'M12 6Q7 2 2 5v15q5-3 10 0 5-3 10 0V5q-5-3-10 1Zm0 0v14',
+    bolt:'M13 2 4 14h7l-1 8L20 9h-8Z',
+    chart:'M4 20v-6m5 6V5m6 15V9m5 11V3',
     grid: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
     help: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M9 9a3 3 0 1 1 5 2.24C12.6 12.25 12 12.5 12 14 M12 17h.01',
     github: 'M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.04-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.76 2.7 1.25 3.36.95.1-.74.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.12-3.05 0 0 .96-.31 3.16 1.18a10.96 10.96 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.44-2.7 5.4-5.27 5.69.41.35.78 1.05.78 2.13v3.17c0 .31.21.67.79.56A11.5 11.5 0 0 0 12 .7Z',
@@ -44,7 +49,38 @@
   let encrypting = true, revision = 0, busy = false, toastTimer;
   let customTable = Mijian.makeTable(''), mobileTable = Mijian.legacyTable;
   const mobile = () => !encrypting && $('readFormat').value === 'mobile';
-  const defaultLabel = () => encrypting ? '加密文本' : '解密文本';
+  let superMode = false, previousStyle = 'S', supplied = '';
+  const defaultLabel = () => encrypting ? (superMode ? '超级加密' : '加密文本') : '解密文本';
+  const info = () => !encrypting && !mobile() ? Mijian.describe(input.value.trim()) : null;
+  const matches = (table, id) => table && id && table.id === id ? table.value : '';
+  const tableFor = id => matches(supplied, id) || readLibrary()[id] || '';
+  function analyze() {
+    const text = input.value;
+    const list = {汉字:0,英文:0,数字:0,标点:0,表情:0,空白:0,其他:0};
+    for (const ch of text) {
+      if (/\p{Unified_Ideograph}/u.test(ch)) list.汉字++;
+      else if (/[A-Za-z]/.test(ch)) list.英文++;
+      else if (/\p{Nd}/u.test(ch)) list.数字++;
+      else if (/\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(ch)) list.表情++;
+      else if (/\p{P}/u.test(ch)) list.标点++;
+      else if (/\s/u.test(ch)) list.空白++;
+      else list.其他++;
+    }
+    const items = Object.entries(list).filter(([k,n]) => n || !text && k !== '其他');
+    $('breakdown').replaceChildren(...items.map(([k,n])=>{
+      const el = document.createElement('span');
+      el.textContent = k + ' ' + n;
+      el.classList.toggle('active',Boolean(n)); return el;
+    }));
+    const current = info();
+    const layers = encrypting ? +$('layers').value + (superMode ? 3 : 0) :
+      mobile() ? +$('rounds').value + ($('legacyMode').value === 'super' ? 3 : 0) : current?.layers;
+    const bytes = new TextEncoder().encode(text).length.toLocaleString('zh-CN');
+    $('metrics').textContent = bytes + ' B' + (layers ? '  ·  共 ' + layers + ' 轮' : '');
+    $('identified').textContent = current ? (current.superMode ? '超级' : '普通') + ' · ' + current.layers + ' 轮' : '';
+    $('needTable').hidden = !current?.id;
+    if (current?.id) $('missingInfo').textContent = (tableFor(current.id) ? '已加载字符表 ' : '需要字符表 ') + current.id;
+  }
   function toast(message) {
     clearTimeout(toastTimer);
     const layer = document.querySelector('dialog[open]') || document.body;
@@ -73,6 +109,7 @@
     $('inCount').textContent = counter(input.value);
     $('sample').hidden = !!input.value || !encrypting;
     $('clearInput').hidden = !input.value;
+    analyze();
   }
   function setVisibility(show) {
     pass.type = show ? 'text' : 'password';
@@ -88,10 +125,16 @@
   function renderMode() {
     $('encrypt').setAttribute('aria-pressed', String(encrypting));
     $('decrypt').setAttribute('aria-pressed', String(!encrypting));
-    $('styleBar').hidden = !encrypting;
+    $('settings').hidden = !encrypting;
+    $('normal').setAttribute('aria-pressed',String(!superMode));
+    $('super').setAttribute('aria-pressed',String(superMode));
+    $('layers').title = superMode ? '超级模式额外加 3 轮' : '基础加密轮次';
     $('readBar').hidden = encrypting;
     $('legacyBar').hidden = !mobile();
     $('customBar').hidden = !encrypting || $('format').value !== 'C';
+    $('tablePreview').textContent = Array.from(customTable).slice(0,12).join('') + '…';
+    $('storageHint').textContent = $('storageMode').value === 'id' ? '请先备份字符表。跨设备解密需另行导入。' :
+      (customTable === Mijian.makeTable('') ? '默认字符表无需随附。' : '只附必要的公开字符，自动补齐其余部分。');
     $('inTitle').textContent = encrypting ? '原文' : '密文';
     $('outTitle').textContent = encrypting ? '密文' : '原文';
     $('inTitle').previousElementSibling.replaceWith(icon(encrypting ? 'text' : 'cipher'));
@@ -125,9 +168,14 @@
     notice(); renderResult();
     try {
       let result;
-      if (encrypting) result = await Mijian.seal(input.value, pass.value, $('format').value, customTable);
+      if (encrypting) {
+        const indexed = $('format').value === 'C' && $('storageMode').value === 'id';
+        const opts = {rounds:Number($('layers').value), superMode, indexed};
+        result = await Mijian.seal(input.value,pass.value,$('format').value,customTable,opts);
+        if (indexed && revision === token) supplied = {id:Mijian.describe(result).id,value:customTable};
+      }
       else if (mobile()) result = Mijian.openMobile(input.value, pass.value, Number($('rounds').value), $('legacyMode').value === 'super', mobileTable);
-      else result = await Mijian.open(input.value, pass.value);
+      else result = await Mijian.open(input.value, pass.value, info()?.id ? tableFor(info().id) : '');
       if (token !== revision) return;
       renderResult(result);
       if (encrypting && pass.dataset.random === 'yes') notice('请复制并妥善保存随机口令，页面关闭后无法找回。', true);
@@ -161,12 +209,24 @@
       input.value = text; changed(); input.focus();
     } catch { input.focus(); toast('请长按输入框或使用 Ctrl / ⌘ + V 粘贴'); }
   });
-  click('download', () => {
-    if (!output.value) return;
+  function download(text,filename) {
+    if (!text) return;
     const link = document.createElement('a');
-    const url = URL.createObjectURL(new Blob([output.value], {type:'text/plain;charset=utf-8'}));
-    link.href = url; link.download = encrypting ? '密笺-密文.txt' : '密笺-原文.txt';
+    const url = URL.createObjectURL(new Blob([text], {type:'text/plain;charset=utf-8'}));
+    link.href = url; link.download = filename;
     link.click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }
+  click('download', () => download(output.value,encrypting ? '密笺-密文.txt' : '密笺-原文.txt'));
+  click('super', () => {
+    if (superMode) return;
+    previousStyle = $('format').value; superMode = true;
+    $('format').value = 'X'; renderMode(); toast('已切换外星文，额外加密 3 轮');
+  });
+  click('normal', () => {
+    if (!superMode) return;
+    superMode = false;
+    if ($('format').value==='X') $('format').value = previousStyle;
+    renderMode();
   });
   click('encrypt', () => mode(true));
   click('decrypt', () => mode(false));
@@ -190,7 +250,8 @@
   input.addEventListener('input', changed);
   pass.addEventListener('input', () => { pass.dataset.random = ''; generator(); changed(); });
   $('readFormat').addEventListener('change', renderMode);
-  for (const id of ['legacyMode','rounds']) $(id).addEventListener('change', changed);
+  for (const id of ['legacyMode','rounds','layers']) $(id).addEventListener('change', changed);
+  $('storageMode').addEventListener('change',renderMode);
   $('format').addEventListener('change', () => {
     renderMode();
     if ($('format').value === 'C') editTable(false);
@@ -199,6 +260,9 @@
     pass.dataset.random = '';
     for (const field of [input, pass, $('table'), $('sharedText'), $('sharedPass')]) field.value = '';
     customTable = Mijian.makeTable(''); mobileTable = Mijian.legacyTable;
+    supplied = ''; superMode = false; previousStyle = 'S';
+    $('layers').value = '1'; $('storageMode').value = 'portable';
+    $('article').value = $('indexCode').value = '';
     $('format').value = 'S'; $('readFormat').value = 'auto';
     $('legacyMode').value = 'plain'; $('rounds').value = '5';
     setVisibility(false); renderMode();
@@ -216,45 +280,174 @@
   });
   document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => btn.closest('dialog').close()));
   click('helpBtn', () => $('help').showModal());
-  let editingOld = false;
-  function stats() {
+  let editingOld = false, wanted = '', changeId = 0;
+  const savedKey = 'mijian.tables.v2';
+  function readLibrary(key = savedKey) {
+    try {
+      const data = JSON.parse(localStorage.getItem(key) || '{}');
+      if (data && typeof data === 'object') return Object.fromEntries(Object.entries(data)
+        .filter(([k,v]) => /^[a-zA-Z0-9+/_=-]{1,80}$/.test(k) && typeof v === 'string' && v.length<=512));
+    } catch {}
+    return {};
+  }
+  function message(text = '') {
+    $('tableError').textContent = text;
+    $('tableError').hidden = !text;
+  }
+  function validate(value) {
+    if (editingOld) {
+      if (value.length!==256 || new Set(value).size!==256) throw Error('旧表需要 256 个不重复的字符，不支持扩展字符。');
+    } else Mijian.checkTable(value);
+  }
+  async function stats() {
+    const seq = ++changeId;
     const value = $('table').value;
-    $('stats').textContent = counter(value) + ' · ' + new Set(value).size + ' 个不重复';
-    $('tableError').hidden = true;
+    $('indexCode').value = '';
+    $('stats').textContent = count(value) + ' 字符 · ' + new Set(value).size + ' 个不重复';
+    message();
+    try { validate(value); } catch { return; }
+    try {
+      const code = await Mijian.tableId(value);
+      if (seq === changeId) $('indexCode').value = code;
+    } catch (error) { message(error.message); }
+  }
+  function setTable(value) { $('table').value = value; stats(); }
+  function updateLibrary() {
+    const local = readLibrary();
+    const entries = Object.entries({...readLibrary('savedCharsets'),...local});
+    $('libraryCount').textContent = '本地字符表 · ' + entries.length;
+    const panel = $('inventory');
+    panel.replaceChildren();
+    if (!entries.length) panel.textContent = '没有已保存的表。仅在本浏览器保存，可导出文件备份。';
+    for (const [id,value] of entries) {
+      const row = document.createElement('div');
+      const load = document.createElement('button');
+      load.textContent = id + '  ' + Array.from(value).slice(0,8).join('') + '…';
+      load.onclick = () => { setTable(value); toast('已载入，请确认后应用'); };
+      row.append(load);
+      if (Object.hasOwn(local,id)) {
+        const remove = document.createElement('button');
+        remove.textContent = '移除';
+        remove.onclick = () => {
+          if (remove.textContent === '移除') { remove.textContent = '确认移除'; return; }
+          try {
+            const saved = readLibrary(); delete saved[id];
+            localStorage.setItem(savedKey,JSON.stringify(saved)); updateLibrary(); analyze();
+          } catch { message('无法修改本地库，请检查浏览器存储设置。'); }
+        };
+        row.append(remove);
+      }
+      panel.append(row);
+    }
   }
   function editTable(old) {
     editingOld = old;
-    $('table').value = old ? mobileTable : customTable;
-    $('editorTitle').textContent = old ? '旧手机版字符表' : '字符工具';
-    $('tableHint').textContent = old ? '请粘贴当时使用的完整字符表，保持原顺序。默认表适用于未更改字符表的旧手机版。' : '输入喜欢的字符，自动去重后用汉字补足 256 个。字符表会随密文公开，请勿输入敏感内容。';
-    $('fillTable').hidden = old;
-    stats(); $('editor').showModal();
+    wanted = info()?.id || '';
+    $('editorTitle').textContent = old ? '旧手机版字符表' : wanted ? '导入解密字符表' : '字符工具';
+    $('tableHint').textContent = old ? '按原顺序粘贴旧表，或从同一浏览器的本地库选择。' : wanted ?
+      '请提供索引码为 ' + wanted + ' 的字符表，导入后点击应用。' :
+      '选择 256 个不重复的字符。随文模式会公开部分或全部字符表，请勿使用敏感内容。';
+    $('fillTable').hidden = $('presets').hidden = old || !!wanted;
+    $('articleBox').hidden = true; $('library').open = false;
+    updateLibrary(); setTable(old ? mobileTable : wanted ? tableFor(wanted) : customTable);
+    $('editor').showModal();
   }
   click('charsetBtn', () => editTable(mobile()));
   click('editTable', () => editTable(false));
   click('legacyTableBtn', () => editTable(true));
-  $('table').addEventListener('input', stats);
-  click('fillTable', () => { $('table').value = Mijian.makeTable($('table').value); stats(); });
+  click('provideTable', () => editTable(false));
+  $('table').addEventListener('input',stats);
+  $('indexCode').addEventListener('input',()=>{ changeId++; });
+  click('fillTable', () => setTable(Mijian.makeTable($('table').value)));
   click('copyTable', () => copy($('table'), '字符表'));
-  click('resetTable', () => { $('table').value = editingOld ? Mijian.legacyTable : Mijian.makeTable(''); stats(); });
-  click('applyTable', () => {
+  click('copyIndex', () => $('indexCode').value ? copy($('indexCode'),'索引码') : message('请先生成有效的字符表。'));
+  click('resetTable', () => setTable(editingOld ? Mijian.legacyTable : Mijian.makeTable('')));
+  click('validateTable', () => {
+    try { validate($('table').value); stats(); toast('验证通过，256 个字符均不重复'); }
+    catch (error) { message(error.message); }
+  });
+  click('loadIndex', () => {
+    const id = $('indexCode').value.trim();
+    const store = {...readLibrary('savedCharsets'), ...readLibrary()};
+    if (Object.hasOwn(store,id)) { setTable(store[id]); toast('已从本地加载'); }
+    else message('本地未保存该索引对应的表。请从原设备导出并导入字符表文件。');
+  });
+  click('saveTable',async()=>{
+    const value = $('table').value;
+    try { validate(value); } catch (error) { message(error.message); return; }
+    try {
+      const id = await Mijian.tableId(value);
+      if (value !== $('table').value || !$('editor').open) return;
+      localStorage.setItem(savedKey,JSON.stringify({...readLibrary(),[id]:value}));
+      $('indexCode').value = id; updateLibrary(); analyze(); message(); toast('字符表已保存到本地');
+    } catch { message('本地存储不可用，请使用「导出文件」保存。'); }
+  });
+  click('exportTable', async()=>{
+    const value = $('table').value;
+    try { validate(value); download(value,'密笺-字符表-' + await Mijian.tableId(value) + '.txt'); }
+    catch (error) { message(error.message); }
+  });
+  click('importTable', ()=>$('file').click());
+  $('file').onchange = async()=>{
+    const file = $('file').files[0]; $('file').value = '';
+    if (!file) return;
+    if (file.size>8192) { message('请导入包含 256 个字符的小型 UTF-8 文本。'); return; }
+    try {
+      const value = (await file.text()).replace(/\r?\n$/,'');
+      if (!$('editor').open) return;
+      validate(value); setTable(value); toast('已导入，点击应用生效');
+    } catch (error) { message(error.message); }
+  };
+  function shuffle(items) {
+    const x = crypto.getRandomValues(new Uint32Array(items.length));
+    for (let i=items.length-1;i>0;i--) {
+      const j = x[i]%(i+1); [items[i],items[j]]=[items[j],items[i]];
+    }
+    return items;
+  }
+  const pool = (start,n) => Array.from({length:n},(_,i)=>String.fromCodePoint(start+i));
+  const hanzi = () => shuffle(pool(0x4e00,4096));
+  const alien = () => shuffle([...pool(0x2801,255), ...pool(0x2500,128), ...pool(0x2460,60)]);
+  click('han',()=>setTable(hanzi().slice(0,256).join('')));
+  click('alien',()=>setTable(alien().slice(0,256).join('')));
+  click('mix',()=>setTable(shuffle([...pool(33,94),...hanzi().slice(0,96),...alien().slice(0,50),...pool(0x1f600,16)]).join('')));
+  function articleStats() {
+    const chars = $('article').value.match(/\p{Unified_Ideograph}/gu) || [];
+    const unique = new Set(chars);
+    $('hanStats').textContent = chars.length + ' 汉字 · 去重后 ' + unique.size + ' 字';
+    $('fromText').disabled = !unique.size;
+    return unique;
+  }
+  click('extract',()=>{ $('articleBox').hidden = !$('articleBox').hidden; articleStats(); if (!$('articleBox').hidden) $('article').focus(); });
+  $('article').addEventListener('input',articleStats);
+  click('fromText',()=>{
+    const unique = articleStats();
+    const n = Math.min(256,unique.size);
+    setTable(Mijian.makeTable(Array.from(unique).slice(0,n).join('')));
+    toast('提取 ' + n + ' 字，补齐 ' + (256-n) + ' 字');
+  });
+  click('applyTable',async()=>{
     const value = $('table').value;
     try {
-      if (editingOld) {
-        if (value.length !== 256 || new Set(value).size !== 256) throw new Error('旧版字符表需要 256 个不重复的字符，不支持表情等扩展字符。');
-        mobileTable = value;
+      validate(value);
+      if (editingOld) mobileTable = value;
+      else if (wanted) {
+        const id = await Mijian.tableId(value);
+        if (!$('editor').open || $('table').value!==value) return;
+        if (id !== wanted) throw Error('这张表与密文中的索引码不匹配，请核对文件。');
+        supplied = {id,value};
       } else {
-        Mijian.checkTable(value);
-        customTable = value;
-        $('format').value = 'C';
+        customTable = value; $('format').value = 'C';
+        if (!encrypting && output.value) input.value = output.value;
         encrypting = true;
       }
       $('editor').close(); renderMode(); toast('已应用字符表');
-    } catch (error) {
-      $('tableError').hidden = false; $('tableError').textContent = error.message;
-    }
+    } catch (error) { message(error.message); }
   });
-  $('editor').addEventListener('close', () => { $('table').value = ''; });
+  $('editor').addEventListener('close', () => {
+    changeId++; $('table').value = $('article').value = $('indexCode').value = '';
+    $('inventory').replaceChildren(); wanted = '';
+  });
   const shareSource = () => encrypting ? input.value : output.value;
   let shareRequest = 0;
   function resetGrant() {
@@ -291,6 +484,140 @@
   });
   click('copyShared', () => copy($('sharedText'), '副本'));
   click('copyCode', () => copy($('sharedPass'), '分享口令'));
+  // Personal backups contain a new encrypted copy of an available plaintext.
+  // They never store, wrap or recover the main password.
+  let backupText = '', backupRun = 0;
+  const backupReady = () => !!output.value && !mobile();
+  function hideBackup() {
+    backupRun++;
+    backupText = $('backupCode').value = $('backupFile').value = '';
+    $('backupDone').hidden = $('backupError').hidden = true;
+    $('backupStart').hidden = false;
+  }
+  function backupError(error) {
+    $('backupError').hidden = false;
+    $('backupError').textContent = error.message;
+  }
+  click('backup',()=>{
+    hideBackup();
+    $('backupNote').textContent = backupReady() ? '当前原文共 ' + counter(shareSource()) + '。' :
+      '请先成功加密或解密一段新版消息。只有旧密文时，无法事后补办恢复码。';
+    $('importWarning').hidden = !input.value && !pass.value;
+    $('makeBackup').disabled = !backupReady();
+    $('vault').showModal();
+  });
+  $('vault').addEventListener('close',hideBackup);
+  click('makeBackup',async()=>{
+    if (!backupReady()) return;
+    const ticket = ++backupRun;
+    const token = revision;
+    $('makeBackup').disabled = true;
+    try {
+      const code = Mijian.password();
+      const encrypted = await Mijian.seal(shareSource(), code);
+      if (ticket!==backupRun || token!==revision || !$('vault').open) return;
+      backupText = encrypted;
+      $('backupCode').value = code;
+      $('backupStart').hidden = true;
+      $('backupDone').hidden = false;
+    } catch (error) { if (ticket===backupRun) backupError(error); }
+    finally { if (ticket===backupRun) $('makeBackup').disabled=false; }
+  });
+  click('saveBackup',()=>download(backupText,'密笺-个人备份-' + backupText.slice(6,14) + '.txt'));
+  click('copyBackup',()=>copy($('backupCode'),'恢复码'));
+  click('pickBackup',()=>$('backupFile').click());
+  $('backupFile').onchange = async()=>{
+    const file = $('backupFile').files[0]; $('backupFile').value = '';
+    if (!file) return;
+    const ticket = backupRun;
+    try {
+      if (file.size>180000) throw Error('文件过大，请选择密笺生成的个人备份。');
+      const source = (await file.text()).trim();
+      if (!$('vault').open || ticket!==backupRun) return;
+      if (!/^MJ1\.S\.[A-Za-z0-9_-]{60,}$/.test(source)) throw Error('请导入完整的密笺个人备份 TXT 文件。');
+      $('vault').close();
+      clearAll(); encrypting = false; input.value = source;
+      renderMode(); pass.focus();
+      notice('已导入备份。请在口令栏输入配套的恢复码，再点击「解密文本」。',true);
+    } catch (error) { if (ticket===backupRun) backupError(error); }
+  };
+  // The teaching lab only encrypts its own fixtures, never workspace values.
+  const samples = ['Hi','你好','你好\n','🌙'];
+  const demoPass = 'mijian-demo-2027';
+  const utf8 = new TextEncoder();
+  let sample = 1, chapter = 0, job = 0, first = '', second = '';
+  function showSample(n) {
+    sample = n; first = second = ''; job++;
+    Array.from($('samples').children).forEach((button,i)=>button.setAttribute('aria-pressed',String(i===n)));
+    const text = samples[n];
+    $('byteGrid').replaceChildren(...Array.from(text,ch=>{
+      const cell = document.createElement('div');
+      const sym = document.createElement('strong'), hex = document.createElement('code');
+      sym.textContent = ch === '\n' ? '↵' : ch;
+      hex.textContent = Array.from(utf8.encode(ch),b=>b.toString(16).toUpperCase().padStart(2,'0')).join(' ');
+      cell.append(sym,hex); return cell;
+    }));
+    $('byteTotal').textContent = count(text) + ' 个字符  →  ' + utf8.encode(text).length + ' 个字节';
+  }
+  const parts = [
+    '盐 · 16 字节。和口令一起参与密钥派生。它随密文传递，接收者也要用到它。',
+    '初始向量 IV · 12 字节。每次加密都要在同一把密钥下保持唯一。',
+    '密文 · 本例中与 UTF-8 原文等长。原文变长时，这一段跟着变长。',
+    '认证标签 · 16 字节。浏览器用它检查内容和经过认证的格式信息。验证失败时页面不会显示原文。'
+  ];
+  function inspectPart(n) {
+    Array.from($('packet').children).forEach((button,i)=>button.setAttribute('aria-pressed',String(i===n)));
+    $('packetTip').textContent = parts[n];
+  }
+  Array.from($('samples').children).forEach((button,i)=>button.onclick=()=>showSample(i));
+  Array.from($('packet').children).forEach((button,i)=>button.onclick=()=>inspectPart(i));
+  function demoError(error) { $('lessonError').textContent=error.message; $('lessonError').hidden=false; }
+  async function lessonStep(n,redo=false) {
+    const current = ++job;
+    const text = samples[sample], bytes = utf8.encode(text).length;
+    chapter = n;
+    $('lessonError').hidden = true;
+    for (let i=0;i<3;i++) {
+      $('part'+i).hidden = i!==n;
+      $('step'+i).setAttribute('aria-pressed',String(i===n));
+    }
+    $('lesson').scrollTop = 0;
+    $('advance').textContent = ['试试加密','试试解密','再来一次'][n];
+    $('advance').disabled = $('readDemo').disabled = $('rerun').disabled = false;
+    if (!n) return;
+    $('labSetup').textContent = '原文「' + text.replace('\n','↵') + '」和示例口令 ' + demoPass + ' 都保持不变。比较两次真实加密的结果。';
+    $('packetSize').textContent = '16 + 12 + ' + bytes + ' + 16 = ' + (bytes+44) + ' 字节';
+    inspectPart(0);
+    $('readout').textContent = '等待验证';
+    $('a').textContent = first || '正在加密…';
+    $('b').textContent = $('lessonCipher').textContent = '正在加密…';
+    $('advance').disabled = $('readDemo').disabled = $('rerun').disabled = true;
+    try {
+      const [x,y] = await Promise.all([first || Mijian.seal(text,demoPass), (!redo && second) || Mijian.seal(text,demoPass)]);
+      if (current !== job) return;
+      first = x; second = y;
+      $('a').textContent = $('lessonCipher').textContent = first; $('b').textContent = second;
+      $('encodingNote').textContent = '本例共 ' + (bytes+44) + ' 字节。Base64URL 将它们写成 ' + (first.length-6) +
+        ' 个字符，再加 MJ1.S. 的 6 个字符，共 ' + first.length + ' 个。换成内置汉字表，每字节用一个汉字，只需 ' + (bytes+50) + ' 个字符（含前缀）。';
+      $('readDemo').disabled = false;
+    } catch (error) { if (current === job) demoError(error); }
+    finally { if (current === job) $('advance').disabled = $('rerun').disabled = false; }
+  }
+  click('readDemo',async()=>{
+    const current = job;
+    try {
+      const decoded = await Mijian.open(first,demoPass);
+      if (current === job) $('readout').textContent = '验证通过，原文为「' + decoded.replace('\n','↵') + '」';
+    } catch (error) { if (current === job) demoError(error); }
+  });
+  click('rerun',()=>lessonStep(1,true));
+  click('advance',()=>{ if (chapter===2) showSample(sample); lessonStep((chapter+1)%3); });
+  for (let i=0;i<3;i++) click('step'+i,()=>lessonStep(i));
+  function startLesson() { showSample(1); lessonStep(0); $('lesson').showModal(); }
+  click('learnBtn',startLesson);
+  $('lesson').addEventListener('close',()=>{job++;});
   clearAll();
   if (location.hash === '#charset') editTable(false);
+  if (location.hash === '#learn') startLesson();
+  window.addEventListener('hashchange',()=>{ if(location.hash==='#learn' && !document.querySelector('dialog[open]')) startLesson(); });
 })();

@@ -15,6 +15,7 @@
     <div class="wrap navbar">
       <div class="brand">@@LOGO@@<span>密笺</span><span class="brand-en">MIJIAN</span></div>
       <nav aria-label="工具">
+        <button id="learnBtn" title="学习实验" aria-label="学习实验"><i data-i="book"></i><span>学习实验</span></button>
         <button id="charsetBtn" title="字符工具" aria-label="字符工具"><i data-i="grid"></i><span>字符工具</span></button>
         <button id="helpBtn" title="使用指南" aria-label="使用指南"><i data-i="help"></i><span>使用指南</span></button>
         <span class="divider"></span>
@@ -37,6 +38,16 @@
           <button id="encrypt" aria-pressed="true"><i data-i="lock"></i>加密</button>
           <button id="decrypt" aria-pressed="false"><i data-i="unlock"></i>解密</button>
         </div>
+        <div id="settings">
+        <div class="kind" role="group" aria-label="加密模式">
+          <button id="normal" aria-pressed="true">普通</button>
+          <button id="super" aria-pressed="false"><i data-i="bolt"></i>超级</button>
+        </div>
+        <div class="select layers"><select id="layers" aria-label="基础加密轮次">
+          <option value="1">1 轮</option><option value="3">3 轮</option><option value="5">5 轮</option>
+          <option value="7">7 轮</option><option value="10">10 轮</option>
+        </select><i data-i="down"></i></div>
+        <span class="divider"></span>
         <div id="styleBar" class="style-bar">
           <label for="format">密文样式</label>
           <div class="select"><i data-i="type"></i>
@@ -48,14 +59,22 @@
             </select><i data-i="down"></i>
           </div>
         </div>
+        </div>
         <div id="readBar" class="style-bar" hidden>
+          <span id="identified"></span>
           <label for="readFormat">解密格式</label>
           <div class="select"><i data-i="scan"></i>
             <select id="readFormat" aria-label="解密格式"><option value="auto">自动识别</option><option value="mobile">旧手机版</option></select><i data-i="down"></i>
           </div>
         </div>
       </div>
-      <div id="customBar" class="extra" hidden><span>自定义字符表会公开附在密文中，请勿填入敏感内容。</span><button id="editTable" class="link">编辑字符表</button></div>
+      <div id="customBar" class="extra" hidden>
+        <button id="editTable" class="link"><i data-i="grid"></i>编辑字符表</button>
+        <span class="preview" id="tablePreview"></span>
+        <label id="carry"><select id="storageMode" aria-label="如何携带字符表"><option value="portable">随文精简</option><option value="id">仅带索引</option></select></label>
+        <span id="storageHint"></span>
+      </div>
+      <div id="needTable" class="extra" hidden><span id="missingInfo"></span><button id="provideTable" class="link">导入字符表</button></div>
       <div id="legacyBar" class="extra" hidden>
         <div class="legacy-row">
           <label>原模式<select id="legacyMode"><option value="plain">普通</option><option value="super">超级</option></select></label>
@@ -123,39 +142,134 @@
       </div>
       <div id="notice" role="alert" hidden></div>
     </section>
+    <section class="analysis" aria-label="实时字符分析">
+      <strong><i data-i="chart"></i>字符分析</strong><div id="breakdown"></div>
+      <span id="metrics"></span>
+    </section>
     <div class="under">
       <div class="security"><i data-i="shield"></i><span>本地处理</span><b>·</b><span id="securityText">AES-256-GCM</span></div>
       <div class="under-tools">
+        <button id="backup" title="个人备份与恢复"><i data-i="archive"></i>备份与恢复</button>
+        <span class="divider"></span>
         <button id="share" title="生成单独加密的授权副本"><i data-i="share"></i>授权分享</button>
         <span class="divider"></span>
         <button id="clear"><i data-i="trash"></i>全部清空</button>
       </div>
     </div>
   </main>
+  <dialog id="lesson" aria-labelledby="lessonTitle">
+    <div class="dialog-head"><h2 id="lessonTitle"><i data-i="book"></i>学习实验</h2><button class="icon-btn" data-close aria-label="关闭"><i data-i="close"></i></button></div>
+    <div class="dialog-body lab">
+      <div class="steps" role="group" aria-label="实验步骤">
+        <button id="step0" aria-pressed="true">01　编码</button>
+        <button id="step1" aria-pressed="false">02　加密</button>
+        <button id="step2" aria-pressed="false">03　还原</button>
+      </div>
+      <section id="part0">
+        <h3>两个字符，占几个字节？</h3>
+        <p>试着切换示例。浏览器先用 UTF-8 把文字变成字节。下面每个两位的十六进制数代表一个字节。</p>
+        <div class="pills" id="samples"><button>Hi</button><button>你好</button><button>你好 ↵</button><button>🌙</button></div>
+        <div class="bytes" id="byteGrid"></div>
+        <div class="formula" id="byteTotal"></div>
+        <p>↵ 代表一个换行。知道编码规则就能把这些字节还原成文字，整个过程不需要口令。</p>
+      </section>
+      <section id="part1" hidden>
+        <h3>相同的原文和口令，结果会一样吗？</h3>
+        <p id="labSetup"></p>
+        <div class="samples"><b>第一次</b><code id="a"></code><b>第二次</b><code id="b"></code></div>
+        <button class="link" id="rerun"><i data-i="dice"></i>重做第二次</button>
+        <p>每次加密都会随机生成盐和初始向量。PBKDF2 用口令和盐派生出 256 位密钥，AES-GCM 用这把密钥和初始向量加密并生成认证标签。</p>
+        <div class="formula" id="packetSize"></div>
+        <div class="packet" id="packet" role="group" aria-label="点击查看各段作用">
+          <button>盐</button><button>IV</button><button>密文</button><button>标签</button>
+        </div>
+        <p id="packetTip" aria-live="polite"></p>
+      </section>
+      <section id="part2" hidden>
+        <h3>收件人怎样读到原文？</h3>
+        <p>用刚才的第一条示例密文试一遍。收件人取出盐和初始向量，用同一口令派生密钥。浏览器验证认证标签，成功后再将字节按 UTF-8 读成文字。</p>
+        <div class="samples"><b>第一条密文</b><code id="lessonCipher"></code></div>
+        <button class="secondary" id="readDemo">用示例口令解密</button>
+        <div class="formula" role="status" id="readout">等待验证</div>
+        <p id="encodingNote"></p>
+        <p>汉字、外星文和标准字符都是显示方式。密文看起来更长、符号更陌生，不能据此判断加密强度。</p>
+      </section>
+      <p id="lessonError" class="error" role="alert" hidden></p>
+      <div class="lab-foot"><span>仅使用示例，与你的输入相互独立</span><button class="primary" id="advance">下一步</button></div>
+    </div>
+  </dialog>
   <dialog id="help" aria-labelledby="helpTitle">
     <div class="dialog-head"><h2 id="helpTitle">使用指南</h2><button class="icon-btn" data-close aria-label="关闭"><i data-i="close"></i></button></div>
     <div class="dialog-body guide">
       <h3>01　加密一段文字</h3>
       <p>输入原文，设置口令，然后点「加密文本」。建议使用至少 16 个字符的独立口令，或生成随机口令。请自行保管，丢失后无法找回。原文上限为 128 KiB。</p>
       <h3>02　解密与分享</h3>
-      <p>选择「解密」，粘贴带 MJ1. 前缀的完整密文并输入原口令。中间的双箭头可将结果转为输入。电脑上按 Ctrl / ⌘ + Enter 也能执行。</p>
+      <p>选择「解密」，粘贴带 MJ1. 或 MJ2. 前缀的完整密文并输入原口令。模式和轮次会自动识别。中间的双箭头可将结果转为输入。电脑上按 Ctrl / ⌘ + Enter 也能执行。</p>
+      <p>担心忘记口令时，用「备份与恢复」创建独立加密备份，把恢复码和备份文件分开保管。以后可用这两样读回副本。仅剩原密文时，无法补办恢复码。</p>
       <p>需要他人协助时，用「授权分享」生成单独的副本和分享口令，分开传递。不要发送自己的原口令。</p>
-      <h3>03　密文样式</h3>
-      <p>标准字符适合复制传输。汉字、外星文和自定义样式仅改变显示方式。自定义字符表随密文公开传递，无须另存。部分聊天软件会改变特殊字符，可下载文本文件传递。</p>
+      <h3>03　模式与字符表</h3>
+      <p>普通模式默认 1 轮。超级模式在所选轮次上额外执行 3 轮，并默认使用外星文。每增加一轮会增加 16 字节，多轮不能代替长口令。可在字符分析栏查看实际轮次。</p>
+      <p>样式只影响显示。默认的「随文精简」会省略可自动补齐的部分，必要的字符表内容公开附在密文中。「仅带索引」需要接收者另行导入同一张表。请先导出备份，索引码不能还原字符表。特殊字符建议用文件传递。</p>
+      <p>只有手动保存的表会进入浏览器本地库，换浏览器、清除网站数据或更换离线文件位置都可能导致无法读取。全部清空会保留本地库，删除请在库中操作。字符数按 Unicode 码点统计，含换行和空格。</p>
       <h3>04　旧版兼容</h3>
       <p>旧手机版密文请选择「解密 → 旧手机版」，使用当时的模式、轮次、字符表和口令。旧格式不能判断口令正确与否。旧桌面版可能混入额外内容，本页不支持可靠还原。</p>
       <h3>本地与隐私</h3>
-      <p>新版使用 Web Crypto、AES-256-GCM 与 PBKDF2-SHA-256（60 万次）。页面不会上传或保存内容。复制和下载会在设备上留下副本。「全部清空」只清空页面，无法清除剪贴板或下载记录。</p>
+      <p>新版使用 Web Crypto、AES-256-GCM 与 PBKDF2-SHA-256（60 万次）。页面不会上传内容或保存口令、原文和密文。复制和下载会在设备上留下副本。「全部清空」无法清除剪贴板或下载记录。</p>
     </div>
   </dialog>
   <dialog id="editor" aria-labelledby="editorTitle">
     <div class="dialog-head"><h2 id="editorTitle">字符工具</h2><button class="icon-btn" data-close aria-label="关闭"><i data-i="close"></i></button></div>
     <div class="dialog-body">
-      <p id="tableHint">输入喜欢的字符，自动去重后用汉字补足 256 个。字符表会随密文公开，请勿输入敏感内容。</p>
-      <textarea id="table" class="field" rows="6" maxlength="4096" aria-label="字符表" spellcheck="false" autocomplete="off"></textarea>
+      <p id="tableHint"></p>
+      <div class="pills" id="presets">
+        <button id="mix"><i data-i="dice"></i>随机混合</button><button id="alien">外星文</button><button id="han">随机汉字</button>
+        <button id="extract"><i data-i="text"></i>文章取字</button>
+      </div>
+      <section id="articleBox" hidden>
+        <label for="article">粘贴文章，按首次出现顺序提取汉字</label>
+        <textarea id="article" class="field" rows="3" placeholder="可混入英文、数字、标点，生成时自动过滤…" spellcheck="false" autocomplete="off"></textarea>
+        <div class="stats"><span id="hanStats"></span><button id="fromText" class="link">生成 256 字表</button></div>
+      </section>
+      <textarea id="table" class="field" rows="5" maxlength="4096" aria-label="字符表" spellcheck="false" autocomplete="off"></textarea>
       <div class="stats"><span id="stats"></span><button class="link" id="copyTable"><i data-i="copy"></i>复制</button></div>
-      <div class="buttons"><button class="secondary" id="fillTable">去重并补齐</button><button class="secondary" id="resetTable">恢复默认</button><button id="applyTable" class="primary">应用字符表</button></div>
+      <div class="pills">
+        <button id="fillTable">去重并补齐</button><button id="validateTable">验证字符表</button><button id="resetTable">恢复默认</button>
+        <button id="importTable">导入文件</button><button id="exportTable">导出文件</button>
+        <input type="file" id="file" accept="text/plain,.txt" hidden>
+      </div>
+      <div class="table-id">
+        <label for="indexCode">索引码</label>
+        <input id="indexCode" class="field" autocomplete="off" placeholder="自动生成或粘贴索引码" maxlength="80" spellcheck="false">
+        <button class="link" id="copyIndex">复制</button><button class="link" id="loadIndex">按码加载</button>
+      </div>
+      <details id="library"><summary id="libraryCount">本地字符表</summary><div id="inventory"></div></details>
+      <div class="buttons"><button class="secondary" id="saveTable">保存到本地</button><button id="applyTable" class="primary">应用字符表</button></div>
       <p class="error" id="tableError" role="alert" hidden></p>
+    </div>
+  </dialog>
+  <dialog id="vault" aria-labelledby="backupTitle">
+    <div class="dialog-head"><h2 id="backupTitle"><i data-i="archive"></i>个人备份与恢复</h2><button class="icon-btn" data-close aria-label="关闭"><i data-i="close"></i></button></div>
+    <div class="dialog-body">
+      <h3>已忘记口令？</h3>
+      <p>如果曾在这里创建个人备份，请导入当时的备份文件，再用配套的恢复码解密。恢复码只对该备份有效，不能解开原密文或找回旧口令。</p>
+      <button class="secondary full" id="pickBackup"><i data-i="upload"></i>导入个人备份文件</button>
+      <input type="file" id="backupFile" accept=".txt,text/plain" hidden>
+      <p id="importWarning" hidden>导入将替换当前输入和结果，并清空口令。请先保存需要的内容。</p>
+      <section class="backup-area">
+        <h3>趁原文还在，留一份备份</h3>
+        <p id="backupNote"></p>
+        <div id="backupStart">
+          <p>本机将用随机恢复码单独加密一份原文。请把文件和恢复码保存在不同位置。任何人同时拿到两者都能读到这份原文。</p>
+          <button class="primary full" id="makeBackup">为当前原文生成独立备份</button>
+        </div>
+        <div id="backupDone" hidden>
+          <button class="secondary full" id="saveBackup"><i data-i="download"></i>1　下载加密备份</button>
+          <div class="stats"><label for="backupCode">2　另存恢复码</label><button class="link" id="copyBackup"><i data-i="copy"></i>复制恢复码</button></div>
+          <input class="field" id="backupCode" readonly autocomplete="off" spellcheck="false">
+          <p>请确认备份已下载，并把恢复码保存到密码管理器。关闭此窗口后，页面会清除临时备份和恢复码。</p>
+        </div>
+      </section>
+      <p id="backupError" class="error" role="alert" hidden></p>
     </div>
   </dialog>
   <dialog id="grant" aria-labelledby="grantTitle">

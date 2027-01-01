@@ -217,3 +217,134 @@ dialog::backdrop{background:#101c3c66;backdrop-filter:blur(4px)}
   .panel-head{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#learnBtn{color:var(--accent)}
+#settings,.kind,.analysis,.analysis strong,#breakdown,.table-id,.lab-foot,.steps,.bytes,.packet,.pills,#inventory>div{display:flex;align-items:center}
+#settings{gap:14px}
+#settings>.divider{margin:0 5px}
+.kind{padding:3px;border-radius:10px;background:var(--soft);gap:3px}
+.kind button{min-height:34px;padding:0 14px;gap:4px;border-radius:8px;color:var(--muted)}
+.kind button .i{height:15px;width:15px}
+.kind button[aria-pressed=true]{color:var(--accent);background:var(--surface);font-weight:600;box-shadow:0 2px 5px #24405c12}
+.kind #super[aria-pressed=true]{color:#8855e4}
+.dark .kind #super[aria-pressed=true]{color:#c7a7ff}
+.layers select{width:86px;padding-left:14px;padding-right:23px}
+.preview{max-width:15em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#storageHint{color:var(--muted)}
+#storageMode{padding:5px 7px}
+#identified{color:var(--accent)}
+.hero{height:clamp(145px,19vh,188px)}
+.analysis{padding:16px 20px;margin-top:16px;border:1px solid var(--line);background:var(--nav);border-radius:15px;gap:18px;color:var(--muted);font-size:13px}
+.analysis strong{color:var(--text);gap:8px;white-space:nowrap;font-size:14px}
+.analysis strong .i{color:var(--accent)}
+#breakdown,.pills{gap:8px;flex-wrap:wrap}
+#breakdown span{padding:4px 10px;border-radius:7px;font-variant-numeric:tabular-nums;background:var(--tint);color:var(--sub)}
+#breakdown .active{color:var(--accent);background:var(--soft)}
+#metrics{margin-left:auto;font-variant-numeric:tabular-nums;white-space:pre}
+.under{padding-top:12px}
+#editor,#lesson{width:min(610px,94%)}
+.pills{margin-block:12px}
+.pills button,.steps button{border:1px solid var(--border);background:var(--field);border-radius:8px;padding:8px 12px;color:var(--muted);font-size:13px}
+.pills button:hover,.pills button[aria-pressed=true],.steps button[aria-pressed=true]{color:var(--accent);background:var(--soft);border-color:var(--accent)}
+.pills button .i{width:15px;height:15px}
+#articleBox{padding:12px;border-radius:10px;background:var(--soft);font-size:13px}
+#articleBox .stats{margin-bottom:0}
+#articleBox textarea{background:var(--field)}
+#table{line-height:1.72}
+#editor .stats{font-size:13px}
+.table-id{gap:12px;margin-block:14px;font-size:13px}
+.table-id label{white-space:nowrap}
+#indexCode{font-family:Consolas,monospace;flex:1;margin:0;padding:9px}
+#library{padding:12px 13px;background:var(--tint);border-radius:10px;color:var(--muted);font-size:13px}
+summary{cursor:pointer}
+#inventory{margin-top:10px;max-height:146px;overflow:auto}
+#inventory>div{justify-content:space-between;gap:12px;padding-block:6px;border-top:1px solid var(--line)}
+#inventory>div button:first-child{flex:1;text-align:left;white-space:normal;overflow-wrap:anywhere;justify-content:start}
+#inventory>div button:nth-child(2){color:var(--danger)}
+.steps{gap:10px}
+.steps button{flex:1;font-size:14px;font-weight:600;padding:10px 4px}
+.lab h3{font-size:19px;letter-spacing:-.3px;margin:22px 0 9px}
+.lab-foot{padding-top:17px;margin-top:20px;border-top:1px solid var(--line);justify-content:space-between;gap:8px}
+.lab-foot span{font-size:12px;color:var(--sub)}
+.bytes{gap:8px}
+.bytes>div{flex:1;padding-block:16px;text-align:center;border-radius:10px;border:1px solid var(--line);background:var(--tint)}
+.bytes strong{display:block;font-size:22px;margin-bottom:5px}
+.bytes code{font:600 14px Consolas,monospace;color:var(--accent)}
+.formula{margin-block:14px;padding:12px;background:var(--soft);border-radius:10px;text-align:center;color:var(--accent);font-weight:600;font-size:16px}
+.samples{margin:15px 0;padding:13px 16px;background:var(--tint);border-radius:10px;border:1px solid var(--line)}
+.samples b{font-size:12px;color:var(--muted)}
+.samples code{display:block;font:14px/1.6 Consolas,monospace;overflow-wrap:anywhere;word-break:break-all;color:var(--accent)}
+.samples code+b{display:block;border-top:1px dashed var(--border);margin-top:9px;padding-top:9px}
+.packet{gap:4px}
+.packet button{flex:1;padding-block:8px;color:white;background:#3965e7;border-radius:6px}
+.packet button:nth-child(2){background:#13767a}
+.packet button:nth-child(3){background:#7450bd}
+.packet button:nth-child(4){background:#4d6282}
+.packet button[aria-pressed=true]{outline:2px solid var(--text);outline-offset:1px}
+#packetTip{margin-top:12px;min-height:50px}
+#rerun{margin-bottom:14px}
+#vault h3{margin-bottom:5px}
+#vault .full{margin-top:13px}
+#backupNote,#importWarning{font-size:13px;color:var(--warn);margin-top:6px}
+#backupCode{margin:0 0 10px;font:16px/1.5 Consolas,monospace}
+.backup-area{border-top:1px solid var(--line);margin-top:20px;padding-top:20px}
+#makeBackup:disabled{cursor:default;opacity:.52}
+@media(max-width:480px){
+  .under{justify-content:center}
+  .under-tools{width:100%;justify-content:space-between}
+  .security{display:none}
+}
+@media(max-width:960px){
+  #settings{gap:8px}
+  .toolbar{padding-inline:17px}
+  #styleBar label,#settings>.divider{display:none}
+  .analysis{flex-wrap:wrap;gap:10px}
+  #breakdown{order:3;width:100%}
+  nav{gap:17px}
+}
+@media(max-width:700px){
+  .hero{height:115px}
+  nav{gap:6px}
+  #learnBtn span{display:inline;font-size:12px}
+  #learnBtn{width:auto;padding:0 5px;gap:4px}
+  #learnBtn .i{width:17px}
+  nav .divider{display:none}
+  .toolbar{flex-wrap:wrap;padding:10px 13px;gap:9px}
+  .modes,.modes button{flex:1}
+  .modes{flex-basis:100%}
+  #settings,#readBar{width:100%;justify-content:space-between}
+  #readBar label{display:block}
+  #readBar #identified:empty{display:none}
+  #identified:not(:empty)+label{display:none}
+  .kind button{font-size:13px;padding:0 11px;min-height:31px}
+  .layers select{width:69px;padding-left:8px}
+  #settings select{height:36px}
+  .preview{max-width:9em}
+  #customBar{gap:8px}
+  #carry{margin-left:auto}
+  .analysis{padding:13px;margin-top:10px;border-radius:13px;font-size:12px}
+  #breakdown{gap:5px}
+  #breakdown span{padding:3px 6px}
+  .pills{gap:6px}
+  .pills button{font-size:12px;padding:7px 8px}
+  .table-id{gap:9px;flex-wrap:wrap}
+  #indexCode{min-width:154px;font-size:14px}
+  .steps{gap:6px}
+  .steps button{font-size:13px}
+  .lab h3{font-size:17px}
+  .lab .primary{padding-inline:14px}
+  .lab-foot span{max-width:14em}
+  .bytes code{font-size:12px}
+}
+@media(max-width:390px){
+  nav{gap:2px}
+  #learnBtn .i{display:none}
+  .kind button{padding-inline:8px}
+  .kind button .i{display:none}
+  #settings{gap:5px}
+  #styleBar .select select{width:102px;padding-left:10px}
+  #styleBar .select .i:first-child{display:none}
+  #carry{margin-left:0}
+  .preview{max-width:5em}
+  .table-id label{display:none}
+  #indexCode{min-width:142px}
+}
