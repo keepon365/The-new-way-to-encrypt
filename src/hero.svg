@@ -1,0 +1,56 @@
+<svg class="hero-art" viewBox="0 0 510 190" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="trace" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#779aff" stop-opacity="0"/><stop offset=".32" stop-color="#92b3ff"/><stop offset=".76" stop-color="#92b3ff"/><stop offset="1" stop-color="#92b3ff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="slab" x2=".88" y2="1"><stop stop-color="#f8fdff" stop-opacity=".9"/><stop offset=".55" stop-color="#d9eeff" stop-opacity=".42"/><stop offset="1" stop-color="#b1d8ff" stop-opacity=".85"/></linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#b7dbff"/><stop offset=".06" stop-color="#eefaff"/><stop offset=".43" stop-color="#94c2ff"/><stop offset=".5" stop-color="#e5fcff"/><stop offset=".55" stop-color="#84b9fb"/><stop offset=".94" stop-color="#afd7ff"/><stop offset="1" stop-color="#80adf5"/></linearGradient>
+    <linearGradient id="blueEdge" x2="1" y2="0"><stop stop-color="#346dff"/><stop offset=".15" stop-color="#194fee"/><stop offset=".45" stop-color="#0c34da"/><stop offset=".5" stop-color="#477eff"/><stop offset=".56" stop-color="#1129bc"/><stop offset="1" stop-color="#2859f1"/></linearGradient>
+    <linearGradient id="blue" x2=".86" y2=".84"><stop stop-color="#87dcff"/><stop offset=".33" stop-color="#559cff"/><stop offset=".76" stop-color="#365aff"/><stop offset="1" stop-color="#253ced"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="white"/><stop offset=".72" stop-color="#f2f9ff"/><stop offset="1" stop-color="#cfebff"/></linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="1" y2=".2"><stop stop-color="#95c5fb"/><stop offset=".34" stop-color="white"/><stop offset=".8" stop-color="#f2fcff"/><stop offset="1" stop-color="#99bcff"/></linearGradient>
+    <radialGradient id="aura"><stop stop-color="#6c99ff" stop-opacity=".38"/><stop offset=".64" stop-color="#719dff" stop-opacity=".15"/><stop offset="1" stop-color="#9ebfff" stop-opacity="0"/></radialGradient>
+    <filter id="blur" x="-.5" y="-.6" width="2" height="2.3"><feGaussianBlur stdDeviation="7"/></filter>
+    <path id="plate" d="M-90 -7 -15 -44 Q0 -51 15 -44 L90 -7 Q104 0 90 7 L15 44 Q0 51 -15 44 L-90 7 Q-104 0 -90 -7Z"/>
+    <path id="rim" d="M-97 0 Q-97 4 -90 7 L-15 44 Q0 51 15 44 L90 7 Q97 4 97 0 V8 Q97 12 90 15 L15 52 Q0 59 -15 52 L-90 15 Q-97 12 -97 8Z"/>
+    <g id="layer">
+      <use href="#rim" fill="url(#edge)" stroke="#a4c6ff" stroke-width=".7"/>
+      <use href="#plate" fill="url(#slab)" stroke="#fff" stroke-width="1.5"/>
+      <use href="#plate" transform="scale(.87)" stroke="#91baff" stroke-opacity=".68"/>
+    </g>
+    <g id="cube"><path d="M0 -6 10 -1 0 4 -10 -1Z" fill="#83bcff"/><path d="M-10 -1 0 4V15L-10 10Z" fill="#467fff"/><path d="M10 -1 0 4V15L10 10Z" fill="#234bf6"/></g>
+  </defs>
+  <ellipse fill="url(#aura)" cx="276" cy="113" rx="219" ry="84"/>
+  <g stroke="url(#trace)" opacity=".8" stroke-width="1">
+    <path d="M0 79H111L151 99H228 M30 109H130L161 124H203 M2 59H139L177 78H410L451 57H510 M48 151H129L182 125M73 37H162L217 64H359L407 40H491"/>
+    <path d="M0 94H81L151 59H200 M27 132H103L133 117H392L428 135H505 M340 99H422L450 85H510 M320 131H386L435 155H503" stroke-dasharray="3 4"/>
+  </g>
+  <g stroke="#7da9ff" fill="#e3efff" stroke-width="1.5"><circle cx="111" cy="79" r="3"/><circle cx="162" cy="37" r="3"/><circle cx="129" cy="151" r="3"/><circle cx="428" cy="135" r="3"/><circle cx="410" cy="78" r="3"/></g>
+  <g stroke="#79a2ff" stroke-width="1.7" stroke-linecap="round"><path d="M85 109h7m-3.5-3.5v7M194 23h7m-3.5-3.5v7M365 151h7m-3.5-3.5v7M453 106h7m-3.5-3.5v7"/></g>
+  <use href="#cube" transform="translate(157 86) scale(.65)"/>
+  <use href="#cube" transform="translate(392 47) scale(.86)"/>
+  <use href="#cube" transform="translate(120 46) scale(.38)" opacity=".6"/>
+  <use href="#cube" transform="translate(414 113) scale(.52)" opacity=".68"/>
+  <g transform="translate(275 117)">
+    <use href="#plate" transform="translate(0 14)" fill="#4174ff" opacity=".22" filter="url(#blur)"/>
+    <use href="#layer"/>
+    <use href="#plate" transform="translate(0 -2) scale(.84)" fill="#588dff" opacity=".46" filter="url(#blur)"/>
+    <use href="#layer" y="-20"/>
+    <use href="#plate" transform="translate(0 -23) scale(.88)" fill="#2051ed" opacity=".55" filter="url(#blur)"/>
+    <g transform="translate(0 -44)">
+      <use href="#rim" fill="url(#blueEdge)"/>
+      <use href="#plate" fill="url(#blue)" stroke="#91ccff" stroke-width="1.2"/>
+      <use href="#plate" transform="scale(.906)" stroke="#c3eeff" stroke-opacity=".5"/>
+      <g fill="#abdcff"><circle cx="-72" cy="0" r="2"/><circle cx="72" cy="0" r="2"/><circle cx="0" cy="35" r="2"/></g>
+      <path d="m-60 0 13 6m-6-10 13 6m98-2-13 6m6-10-13 6" stroke="#aceaff" stroke-linecap="round" stroke-width="2"/>
+      <ellipse cy="5" rx="40" ry="15" filter="url(#blur)" fill="#1635c6" opacity=".75"/>
+      <g transform="matrix(.925 -.455 1 .49 -2 -6)">
+        <path d="M-14 0V-12a14 14 0 0 1 28 0V0" stroke="#92b9ff" stroke-width="8" transform="translate(-4 4)"/>
+        <path d="M-14 0V-12a14 14 0 0 1 28 0V0" stroke="url(#silver)" stroke-width="8"/>
+        <rect x="-26" y="-3" width="45" height="34" rx="7" fill="#82b3ff"/>
+        <rect x="-24.5" y="-5" width="45" height="34" rx="7" fill="#bddfff"/>
+        <rect x="-22.5" y="-7" width="45" height="34" rx="7" fill="url(#glass)" stroke="white"/>
+        <path d="M-2.6 11a5.5 5.5 0 1 1 5.2 0l1 6q0 1-1 1h-5.2q-1 0-1-1Z" fill="#3466ef"/>
+      </g>
+    </g>
+    <path stroke="white" stroke-linecap="round" stroke-width="2" d="M61-22l13-6M61 1l13-6M61 21l13-6"/>
+  </g>
+</svg>

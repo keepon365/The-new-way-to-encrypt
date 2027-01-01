@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d/RaZQ94eH4v1PN1vzcpCppC0qqp6N97puOmwTlcUdM=' 'sha256-lVzkm2QomkgeesMFcqOAuF+OgNT3hI0X3jiEt6hXzeg='; style-src 'sha256-/A1KdTx2FQ/7V/pjoZhp/IBSHkQ5eiA4OKP4DwFgk6M='; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>密笺 · 文本加解密</title>
+  <meta name="description" content="在本机加密和解密文字。支持中文、表情与自定义密文字符，下载后可离线使用。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%20width%3D%2238%22%20height%3D%2238%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22mark%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%22.85%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%235598ff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%232346ef%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20x%3D%221%22%20y%3D%221%22%20width%3D%2238%22%20height%3D%2238%22%20rx%3D%2211%22%20fill%3D%22url(%23mark)%22%2F%3E%3Cpath%20d%3D%22M8%2011.5h24L20%2021Z%22%20fill%3D%22white%22%2F%3E%3Cpath%20d%3D%22M8%2015l12%209.5L32%2015v12a2%202%200%200%201-2%202H10a2%202%200%200%201-2-2Z%22%20fill%3D%22%23bcdbff%22%2F%3E%3Cpath%20d%3D%22M8%2027v-1l8.6-4.3%203.4%202.8L32%2015v12a2%202%200%200%201-2%202H10a2%202%200%200%201-2-2Z%22%20fill%3D%22white%22%2F%3E%3C%2Fsvg%3E">
+  <style>*{box-sizing:border-box}
+:root {
+  color-scheme:light; --bg:#f5f8ff; --surface:#fff; --tint:#f8faff; --soft:#eff4ff; --nav:#ffffffed;
+  --text:#131f39; --muted:#5b6a85; --sub:#73829c; --hint:#8492ab; --line:#e2e8f3; --border:#d7e0f0;
+  --accent:#305bf3; --active:#214be3; --good:#108066; --danger:#c63148; --warn:#94530d;
+  --shadow:0 18px 44px -22px #3457a82c,0 3px 10px #29427906; --field:#fff; --glow:#e2edff;
+  --font:Inter,"Segoe UI","PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+}
+:root.dark{
+  color-scheme:dark; --bg:#101726; --surface:#1a2437; --nav:#151e2e; --tint:#161f31; --soft:#24324b;
+  --text:#f0f5ff; --muted:#b1bfd7; --sub:#9aaac4; --hint:#91a2c0; --line:#2e3b54; --border:#40506d;
+  --accent:#85a9ff; --active:#bad0ff; --good:#57dabb; --danger:#ff95a3; --warn:#ffc588;
+  --shadow:0 15px 45px #0309172b; --field:#141e31; --glow:#1b2d50;
+}
+body,h1,h2,h3,p{margin:0}
+[hidden],dialog:not([open]){display:none!important}
+body{
+  min-height:100vh; color:var(--text); background:radial-gradient(ellipse at 70% 8%,var(--glow),transparent 45%),var(--bg);
+  font:14px/1.55 var(--font); -webkit-font-smoothing:antialiased;
+}
+button,input,textarea,select,a{font:inherit;color:inherit}
+button,a{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex-shrink:0;background:none;border:0;padding:0;cursor:pointer;line-height:1.4;white-space:nowrap;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:color .16s,background-color .16s,box-shadow .16s,transform .16s}
+button:hover,a:hover{color:var(--accent)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{cursor:default;color:var(--hint)}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #749bff;outline-offset:3px;border-radius:7px}
+input,textarea{outline:0;min-width:0;background:transparent;border:0;padding:0}
+input::placeholder,textarea::placeholder{color:var(--hint);opacity:1}
+textarea{display:block;resize:none;line-height:1.85;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+svg{display:block;flex:none}
+.i{width:18px;height:18px;stroke-width:1.85}
+.icon-btn{width:32px;height:34px;border-radius:8px}
+.icon-btn:hover:not(:disabled){background:var(--soft)}
+.wrap{width:min(1120px,90%);margin-inline:auto}
+header{background:var(--nav);border-bottom:1px solid var(--line)}
+.navbar,.brand,nav,.style-bar,.toolbar,.modes,.panel-head,.panel-foot,.result-actions,.passbox,.under,.security,.under-tools,h2,.buttons,.stats,.dialog-head,.legacy-row{display:flex;align-items:center}
+.navbar,.toolbar,.panel-head,.panel-foot,.under,.dialog-head,.stats{justify-content:space-between}
+.navbar{height:72px}
+.brand{gap:10px;font-size:23px;font-weight:750;letter-spacing:.5px}
+.brand-en{font:650 11px/1 var(--font);letter-spacing:1.9px;color:var(--sub);margin:5px 0 0 1px}
+nav{gap:26px;color:var(--muted);font-weight:500}
+nav button,nav a{min-height:38px}
+nav .icon-btn{margin-left:-11px}
+nav .i{width:18px;height:18px}
+nav .icon-btn .i{width:20px;height:20px}
+.divider{width:1px;height:17px;background:var(--line);flex:none}
+.hero{position:relative;display:flex;align-items:center;height:clamp(166px,21vh,210px)}
+.intro{z-index:1;position:relative}
+h1{font-size:clamp(36px,3.2vw,46px);letter-spacing:-1.25px;font-weight:750;line-height:1.3}
+h1 span{color:var(--accent);font-family:Arial,sans-serif;font-size:1.08em;padding-left:3px}
+.hero p{color:var(--muted);font-size:16px;margin-top:12px;letter-spacing:.25px}
+.hero-art{position:absolute;height:100%;width:49%;right:0;top:0}
+.desk{border-radius:21px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden}
+.toolbar{padding:17px 28px;border-bottom:1px solid var(--line);gap:12px}
+.modes{background:var(--soft);padding:4px;border-radius:12px;gap:4px}
+.modes button{gap:9px;width:110px;font-size:15px;color:var(--muted);height:39px;border-radius:9px;font-weight:600}
+.modes button[aria-pressed=true],.primary{background:linear-gradient(110deg,#386aff,#2b51ed);color:#fff;box-shadow:0 3px 6px #184fe82b,inset 0 1px #ffffff26}
+.modes button[aria-pressed=false]:hover{color:var(--accent)}
+.style-bar{gap:14px;color:var(--muted)}
+.select{position:relative}
+.select .i{position:absolute;top:50%;transform:translateY(-50%);left:13px;pointer-events:none}
+.select .i:last-child{left:auto;right:11px;width:16px}
+select{background:var(--field);cursor:pointer;color:var(--text);border:1px solid var(--border);border-radius:9px;padding:6px 8px}
+.select select{padding:0 36px 0 40px;height:40px;appearance:none;width:144px;font-weight:500}
+select:hover{border-color:var(--accent)}
+.extra{font-size:13px;padding:13px 28px;background:var(--tint);color:var(--muted);border-bottom:1px solid var(--line);display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.legacy-row,.legacy-row label{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.legacy-row{gap:14px}
+.panels{display:grid;grid-template-columns:1fr 1fr;position:relative}
+.panel{padding:22px 28px 18px;min-width:0;height:clamp(292px,36vh,406px);display:flex;flex-direction:column;gap:14px}
+.panel:has(#input:focus){box-shadow:inset 0 0 0 2px #638dfa55}
+.result{border-left:1px solid var(--line);background:var(--tint);padding-left:32px}
+h2{font-size:17px;gap:9px;font-weight:650}
+h2 .i{color:var(--accent);width:20px;height:20px;stroke-width:2.1}
+.panel-head,.panel-foot,.under{color:var(--muted)}
+.panel-head h2{color:var(--text)}
+.panel-head button,.panel-foot button{height:32px;font-size:14px}
+.panel-head button .i,.panel-foot .i{width:16px;height:16px}
+.result-actions{gap:15px;margin-right:-6px}
+.result-actions .icon-btn{margin-left:-6px}
+.panel textarea{width:100%;height:100%;flex:1;min-height:0;overflow-wrap:anywhere;font-size:16px}
+#input{padding-right:10px}
+#output{position:absolute;inset:0}
+#output:focus-visible{outline:1px solid var(--border);outline-offset:4px;border-radius:5px}
+.outbox{position:relative;flex:1;min-height:0}
+#empty{pointer-events:none;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;color:var(--hint);font-size:14px}
+#empty svg{color:#adc2ec}
+.dark #empty svg{color:#6986bc}
+.panel-foot{min-height:28px;font-size:13px}
+.count{margin-left:auto;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+#resultStatus{color:var(--good)}
+#resultStatus.caution{color:var(--warn)}
+.swap{position:absolute;left:50%;top:50%;translate:-50% -50%;width:44px;height:44px;background:var(--surface);box-shadow:0 3px 10px #224fac12;border:1px solid var(--border);border-radius:50%;color:var(--accent);z-index:2}
+.swap .i{width:21px;height:21px;stroke-width:2.1}
+.swap:hover{border-color:var(--accent);box-shadow:0 4px 10px #224fac24}
+.link{color:var(--accent);font-weight:500}
+.link:hover{color:var(--active)}
+.actions{border-top:1px solid var(--line);padding:23px 28px;display:flex;gap:20px;align-items:stretch}
+.passbox{padding:0 17px;height:52px;gap:12px;border:1px solid var(--border);border-radius:11px;flex:1;color:var(--muted);background:var(--field);min-width:0}
+.passbox>.i{width:20px;height:20px}
+.passbox input{color:var(--text);font-size:15px;flex:1;min-width:0;width:0;height:100%}
+.passbox .link{height:38px;margin-left:3px}
+.passbox:focus-within,.field:focus{border-color:var(--accent);box-shadow:0 0 0 3px #4676ff1c}
+.primary,.secondary{border-radius:10px;height:42px;padding:0 18px;font-weight:600}
+.primary:hover{background:linear-gradient(110deg,#2b5beb,#1e43d7);color:white;box-shadow:0 5px 14px #194ceb32}
+.primary:disabled{opacity:.7;color:white;cursor:wait}
+.secondary{background:var(--soft);color:var(--accent)}
+#submit{width:220px;gap:10px;font-size:16px;height:52px;border-radius:11px}
+#submit .i{width:20px;height:20px}
+#notice{padding:0 28px 18px;font-size:14px;color:var(--danger);margin-top:-6px}
+#notice.info{color:var(--muted)}
+.under{padding:21px 4px 36px;gap:18px;font-size:13px}
+.under-tools,.security{gap:10px}
+.security{color:var(--sub)}
+.security .i{color:var(--good)}
+.security b{font-weight:400}
+.under-tools{gap:20px}
+.under-tools button{height:32px}
+.under-tools .i{width:16px;height:16px}
+.under-tools .divider{background:var(--border);height:14px}
+dialog{color:var(--text);background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 90px #07153430;width:min(520px,92%);padding:0;max-height:87dvh}
+dialog::backdrop{background:#101c3c66;backdrop-filter:blur(4px)}
+.dialog-head{padding:17px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface);z-index:3}
+.dialog-head h2{font-size:19px}
+.dialog-body{padding:20px 24px 26px}
+.dialog-body p{color:var(--muted);line-height:1.8}
+.dialog-body h3{font-size:15px;margin-bottom:4px}
+.dialog-body p+p{margin-top:10px}
+.guide p+h3{margin-top:18px}
+.dialog-body .warning{border-radius:10px;background:var(--soft);padding:13px;margin:16px 0;color:var(--text)}
+.dialog-body .error{margin-top:14px;color:var(--danger)}
+.full,.field{width:100%}
+.field{border:1px solid var(--border);border-radius:9px;margin:13px 0 0;padding:10px 12px;overflow-wrap:anywhere;background:var(--tint)}
+.stats{margin:14px 0;color:var(--muted)}
+.buttons{flex-wrap:wrap;gap:10px;margin-top:16px}
+.buttons .primary{margin-left:auto}
+#granted .field{margin:0 0 10px}
+#shareIntro{font-weight:600;color:var(--text)}
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);z-index:5;max-width:90vw;background:var(--text);color:var(--surface);border-radius:12px;padding:12px 22px;box-shadow:var(--shadow);width:max-content;pointer-events:none}
+@media(max-width:900px){
+  .wrap{width:93%}
+  .hero-art{right:-2%;width:46%}
+  .toolbar,.panel,.actions{padding-inline:21px}
+  .result{padding-left:26px}
+  #submit{width:185px}
+  .actions{gap:14px}
+  .passbox{gap:8px;padding-inline:12px}
+  .panel{height:306px}
+}
+@media(max-width:700px){
+  .wrap{width:calc(100% - 32px)}
+  .navbar{height:60px}
+  .brand{font-size:20px;gap:7px}
+  .brand svg{width:32px;height:32px}
+  .brand-en,nav span:not(.divider){display:none}
+  nav{gap:9px}
+  nav button,nav a{width:32px}
+  nav .icon-btn{margin:0}
+  nav .i{width:20px;height:20px}
+  .hero{height:123px;overflow:hidden}
+  h1{font-size:29px;letter-spacing:0}
+  .hero p{font-size:13px;line-height:1.65;margin-top:6px;letter-spacing:0}
+  .hero p span{display:block}
+  .hero-art{width:310px;right:calc(24% - 164px);height:auto;top:50%;transform:translateY(-50%)}
+  .desk{border-radius:17px}
+  .toolbar{padding:13px 15px;gap:8px}
+  .modes{padding:3px;gap:1px;border-radius:10px}
+  .modes button{width:72px;height:36px;font-size:14px;gap:5px}
+  .modes button .i{width:16px;height:16px}
+  .style-bar label{display:none}
+  .select select{width:119px;font-size:13px;height:38px;padding:0 25px 0 31px}
+  .select .i{left:9px;width:16px}
+  .select .i:last-child{right:7px}
+  .extra{padding:12px 16px}
+  .legacy-row{gap:8px}
+  .panels{grid-template-columns:100%}
+  .panel{padding:14px 17px 12px;height:clamp(183px,24vh,250px);gap:7px}
+  .panel-head h2{font-size:16px}
+  .panel-head button,.panel-foot button{font-size:13px}
+  .panel-foot{font-size:12px}
+  #input{padding:0}
+  .result{border-left:0;border-top:1px solid var(--line)}
+  .swap{height:37px;width:37px}
+  .swap .i{transform:rotate(90deg);width:18px;height:18px}
+  #empty{flex-direction:row;gap:7px;font-size:13px}
+  #empty svg{width:57px;height:49px}
+  .actions{flex-direction:column;padding:15px 16px;gap:12px}
+  .passbox{flex:auto;height:47px;gap:6px;padding:0 11px}
+  .passbox input,.field{font-size:16px}
+  .passbox input::placeholder{font-size:13px}
+  .passbox>.i{width:17px}
+  .passbox .link{font-size:13px;gap:4px}
+  #submit{width:100%;height:47px}
+  #notice{padding:6px 16px 16px;font-size:13px}
+  .under{padding:13px 1px 22px;font-size:12px;gap:5px}
+  .under-tools{gap:10px}
+  .under-tools button,.security{gap:5px}
+  .security span:last-child,.security b{display:none}
+  .security .i{width:16px}
+  .dialog-body{padding-inline:18px}
+  .buttons{gap:6px}
+  .buttons button{padding:0 11px;font-size:13px;flex:1}
+}
+@media(max-width:480px){
+  .hero-art{width:74%;right:-12%}
+  .hero p{max-width:15em}
+  .hero{height:119px}
+}
+@media(max-width:374px){
+  .wrap{width:calc(100% - 20px)}
+  .hero-art{width:69%;right:-11%}
+  .toolbar{padding-inline:10px}
+  .modes button{width:62px}
+  .passbox>.i{display:none}
+  .passbox{padding-inline:8px}
+  .passbox .link .i{display:none}
+  .panel-head{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}</style>
+</head>
+<body>
+  <header>
+    <div class="wrap navbar">
+      <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="38" height="38" fill="none" aria-hidden="true"><defs><linearGradient id="mark" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#5598ff"/><stop offset="1" stop-color="#2346ef"/></linearGradient></defs><rect x="1" y="1" width="38" height="38" rx="11" fill="url(#mark)"/><path d="M8 11.5h24L20 21Z" fill="white"/><path d="M8 15l12 9.5L32 15v12a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2Z" fill="#bcdbff"/><path d="M8 27v-1l8.6-4.3 3.4 2.8L32 15v12a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2Z" fill="white"/></svg><span>密笺</span><span class="brand-en">MIJIAN</span></div>
+      <nav aria-label="工具">
+        <button id="charsetBtn" title="字符工具" aria-label="字符工具"><i data-i="grid"></i><span>字符工具</span></button>
+        <button id="helpBtn" title="使用指南" aria-label="使用指南"><i data-i="help"></i><span>使用指南</span></button>
+        <span class="divider"></span>
+        <a href="https://github.com/keepon365/The-new-way-to-encrypt" target="_blank" rel="noreferrer noopener" class="icon-btn" title="GitHub 源码" aria-label="GitHub 源码"><i data-i="github"></i></a>
+        <button id="theme" class="icon-btn" aria-label="切换到深色模式" title="切换到深色模式"><i data-i="moon"></i></button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <div class="intro">
+        <h1 id="title">文本加解密<span>.</span></h1>
+        <p>在浏览器本地处理，<span>原文和口令不会上传。</span></p>
+      </div>
+      <svg class="hero-art" viewBox="0 0 510 190" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="trace" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#779aff" stop-opacity="0"/><stop offset=".32" stop-color="#92b3ff"/><stop offset=".76" stop-color="#92b3ff"/><stop offset="1" stop-color="#92b3ff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="slab" x2=".88" y2="1"><stop stop-color="#f8fdff" stop-opacity=".9"/><stop offset=".55" stop-color="#d9eeff" stop-opacity=".42"/><stop offset="1" stop-color="#b1d8ff" stop-opacity=".85"/></linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#b7dbff"/><stop offset=".06" stop-color="#eefaff"/><stop offset=".43" stop-color="#94c2ff"/><stop offset=".5" stop-color="#e5fcff"/><stop offset=".55" stop-color="#84b9fb"/><stop offset=".94" stop-color="#afd7ff"/><stop offset="1" stop-color="#80adf5"/></linearGradient>
+    <linearGradient id="blueEdge" x2="1" y2="0"><stop stop-color="#346dff"/><stop offset=".15" stop-color="#194fee"/><stop offset=".45" stop-color="#0c34da"/><stop offset=".5" stop-color="#477eff"/><stop offset=".56" stop-color="#1129bc"/><stop offset="1" stop-color="#2859f1"/></linearGradient>
+    <linearGradient id="blue" x2=".86" y2=".84"><stop stop-color="#87dcff"/><stop offset=".33" stop-color="#559cff"/><stop offset=".76" stop-color="#365aff"/><stop offset="1" stop-color="#253ced"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="white"/><stop offset=".72" stop-color="#f2f9ff"/><stop offset="1" stop-color="#cfebff"/></linearGradient>
+    <linearGradient id="silver" x1="0" y1="0" x2="1" y2=".2"><stop stop-color="#95c5fb"/><stop offset=".34" stop-color="white"/><stop offset=".8" stop-color="#f2fcff"/><stop offset="1" stop-color="#99bcff"/></linearGradient>
+    <radialGradient id="aura"><stop stop-color="#6c99ff" stop-opacity=".38"/><stop offset=".64" stop-color="#719dff" stop-opacity=".15"/><stop offset="1" stop-color="#9ebfff" stop-opacity="0"/></radialGradient>
+    <filter id="blur" x="-.5" y="-.6" width="2" height="2.3"><feGaussianBlur stdDeviation="7"/></filter>
+    <path id="plate" d="M-90 -7 -15 -44 Q0 -51 15 -44 L90 -7 Q104 0 90 7 L15 44 Q0 51 -15 44 L-90 7 Q-104 0 -90 -7Z"/>
+    <path id="rim" d="M-97 0 Q-97 4 -90 7 L-15 44 Q0 51 15 44 L90 7 Q97 4 97 0 V8 Q97 12 90 15 L15 52 Q0 59 -15 52 L-90 15 Q-97 12 -97 8Z"/>
+    <g id="layer">
+      <use href="#rim" fill="url(#edge)" stroke="#a4c6ff" stroke-width=".7"/>
+      <use href="#plate" fill="url(#slab)" stroke="#fff" stroke-width="1.5"/>
+      <use href="#plate" transform="scale(.87)" stroke="#91baff" stroke-opacity=".68"/>
+    </g>
+    <g id="cube"><path d="M0 -6 10 -1 0 4 -10 -1Z" fill="#83bcff"/><path d="M-10 -1 0 4V15L-10 10Z" fill="#467fff"/><path d="M10 -1 0 4V15L10 10Z" fill="#234bf6"/></g>
+  </defs>
+  <ellipse fill="url(#aura)" cx="276" cy="113" rx="219" ry="84"/>
+  <g stroke="url(#trace)" opacity=".8" stroke-width="1">
+    <path d="M0 79H111L151 99H228 M30 109H130L161 124H203 M2 59H139L177 78H410L451 57H510 M48 151H129L182 125M73 37H162L217 64H359L407 40H491"/>
+    <path d="M0 94H81L151 59H200 M27 132H103L133 117H392L428 135H505 M340 99H422L450 85H510 M320 131H386L435 155H503" stroke-dasharray="3 4"/>
+  </g>
+  <g stroke="#7da9ff" fill="#e3efff" stroke-width="1.5"><circle cx="111" cy="79" r="3"/><circle cx="162" cy="37" r="3"/><circle cx="129" cy="151" r="3"/><circle cx="428" cy="135" r="3"/><circle cx="410" cy="78" r="3"/></g>
+  <g stroke="#79a2ff" stroke-width="1.7" stroke-linecap="round"><path d="M85 109h7m-3.5-3.5v7M194 23h7m-3.5-3.5v7M365 151h7m-3.5-3.5v7M453 106h7m-3.5-3.5v7"/></g>
+  <use href="#cube" transform="translate(157 86) scale(.65)"/>
+  <use href="#cube" transform="translate(392 47) scale(.86)"/>
+  <use href="#cube" transform="translate(120 46) scale(.38)" opacity=".6"/>
+  <use href="#cube" transform="translate(414 113) scale(.52)" opacity=".68"/>
+  <g transform="translate(275 117)">
+    <use href="#plate" transform="translate(0 14)" fill="#4174ff" opacity=".22" filter="url(#blur)"/>
+    <use href="#layer"/>
+    <use href="#plate" transform="translate(0 -2) scale(.84)" fill="#588dff" opacity=".46" filter="url(#blur)"/>
+    <use href="#layer" y="-20"/>
+    <use href="#plate" transform="translate(0 -23) scale(.88)" fill="#2051ed" opacity=".55" filter="url(#blur)"/>
+    <g transform="translate(0 -44)">
+      <use href="#rim" fill="url(#blueEdge)"/>
+      <use href="#plate" fill="url(#blue)" stroke="#91ccff" stroke-width="1.2"/>
+      <use href="#plate" transform="scale(.906)" stroke="#c3eeff" stroke-opacity=".5"/>
+      <g fill="#abdcff"><circle cx="-72" cy="0" r="2"/><circle cx="72" cy="0" r="2"/><circle cx="0" cy="35" r="2"/></g>
+      <path d="m-60 0 13 6m-6-10 13 6m98-2-13 6m6-10-13 6" stroke="#aceaff" stroke-linecap="round" stroke-width="2"/>
+      <ellipse cy="5" rx="40" ry="15" filter="url(#blur)" fill="#1635c6" opacity=".75"/>
+      <g transform="matrix(.925 -.455 1 .49 -2 -6)">
+        <path d="M-14 0V-12a14 14 0 0 1 28 0V0" stroke="#92b9ff" stroke-width="8" transform="translate(-4 4)"/>
+        <path d="M-14 0V-12a14 14 0 0 1 28 0V0" stroke="url(#silver)" stroke-width="8"/>
+        <rect x="-26" y="-3" width="45" height="34" rx="7" fill="#82b3ff"/>
+        <rect x="-24.5" y="-5" width="45" height="34" rx="7" fill="#bddfff"/>
+        <rect x="-22.5" y="-7" width="45" height="34" rx="7" fill="url(#glass)" stroke="white"/>
+        <path d="M-2.6 11a5.5 5.5 0 1 1 5.2 0l1 6q0 1-1 1h-5.2q-1 0-1-1Z" fill="#3466ef"/>
+      </g>
+    </g>
+    <path stroke="white" stroke-linecap="round" stroke-width="2" d="M61-22l13-6M61 1l13-6M61 21l13-6"/>
+  </g>
+</svg>
+    </section>
+    <section class="desk" aria-label="加解密工作区" id="workspace">
+      <div class="toolbar">
+        <div class="modes" role="group" aria-label="操作模式">
+          <button id="encrypt" aria-pressed="true"><i data-i="lock"></i>加密</button>
+          <button id="decrypt" aria-pressed="false"><i data-i="unlock"></i>解密</button>
+        </div>
+        <div id="styleBar" class="style-bar">
+          <label for="format">密文样式</label>
+          <div class="select"><i data-i="type"></i>
+            <select id="format" aria-label="密文样式">
+              <option value="S">标准字符</option>
+              <option value="H">汉字密文</option>
+              <option value="X">外星文</option>
+              <option value="C">自定义</option>
+            </select><i data-i="down"></i>
+          </div>
+        </div>
+        <div id="readBar" class="style-bar" hidden>
+          <label for="readFormat">解密格式</label>
+          <div class="select"><i data-i="scan"></i>
+            <select id="readFormat" aria-label="解密格式"><option value="auto">自动识别</option><option value="mobile">旧手机版</option></select><i data-i="down"></i>
+          </div>
+        </div>
+      </div>
+      <div id="customBar" class="extra" hidden><span>自定义字符表会公开附在密文中，请勿填入敏感内容。</span><button id="editTable" class="link">编辑字符表</button></div>
+      <div id="legacyBar" class="extra" hidden>
+        <div class="legacy-row">
+          <label>原模式<select id="legacyMode"><option value="plain">普通</option><option value="super">超级</option></select></label>
+          <label>原轮次<select id="rounds"><option>1</option><option>3</option><option selected>5</option><option>7</option><option>10</option></select></label>
+          <button id="legacyTableBtn" class="link">编辑原字符表</button>
+        </div>
+        <span>仅兼容旧手机版。请使用原口令与原设置，旧格式无法验证结果是否正确。</span>
+      </div>
+      <div class="panels">
+        <section class="panel">
+          <div class="panel-head">
+            <h2><i data-i="text"></i><label for="input" id="inTitle">原文</label></h2>
+            <button id="paste"><i data-i="paste"></i>粘贴</button>
+          </div>
+          <textarea id="input" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="输入或粘贴要加密的文字…" dir="auto"></textarea>
+          <div class="panel-foot">
+            <button id="sample" class="link"><i data-i="spark"></i>试试示例</button>
+            <button id="clearInput" hidden><i data-i="erase"></i>清空</button>
+            <span class="count" id="inCount">0 字符</span>
+          </div>
+        </section>
+        <button id="swap" class="swap" aria-label="将结果转为输入并切换模式" title="将结果转为输入并切换模式"><i data-i="swap"></i></button>
+        <section class="panel result">
+          <div class="panel-head">
+            <h2><i data-i="cipher"></i><label for="output" id="outTitle">密文</label></h2>
+            <div class="result-actions">
+              <button id="copy" disabled><i data-i="copy"></i>复制</button>
+              <span class="divider"></span>
+              <button class="icon-btn" id="download" disabled title="下载结果" aria-label="下载结果"><i data-i="download"></i></button>
+            </div>
+          </div>
+          <div class="outbox">
+            <textarea readonly id="output" autocomplete="off" spellcheck="false" dir="auto"></textarea>
+            <div id="empty">
+              <svg viewBox="0 0 94 68" width="90" height="65" fill="none" aria-hidden="true">
+                <g stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M13 30h-5m11 13H9m69-24h7m-3.5-3.5v7m-61-6h6m-3-3v6M77 48h6"/>
+                  <g transform="rotate(-9 49 34)"><rect x="25" y="16" width="46" height="36" rx="6" fill="var(--soft)" stroke="none"/>
+                    <path d="M25 28v-4a7 7 0 0 1 7-7h32a7 7 0 0 1 7 7v20a7 7 0 0 1-7 7H32a7 7 0 0 1-7-7V28Z" fill="var(--surface)"/>
+                    <path d="m26 25 19 12q3 2 6 0l19-12M27 49l14-14m29 14L56 35"/>
+                  </g>
+                  <rect x="52" y="39" width="21" height="17" rx="4" fill="var(--soft)"/>
+                  <path d="M57 39v-4a5.5 5.5 0 0 1 11 0v4" stroke-width="2.7"/><path d="M62.5 46v4" stroke-width="2.8"/>
+                </g>
+              </svg>
+              <span id="emptyText">加密结果将显示在这里</span>
+            </div>
+          </div>
+          <div class="panel-foot">
+            <span id="resultStatus" role="status"></span>
+            <span class="count" id="outCount">0 字符</span>
+          </div>
+        </section>
+      </div>
+      <div class="actions">
+        <div class="passbox">
+          <i data-i="key"></i>
+          <input type="password" id="pass" maxlength="1024" autocomplete="off" aria-label="口令" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="设置加密口令，至少 8 个字符">
+          <button class="icon-btn" id="reveal" title="显示口令" aria-label="显示口令"><i data-i="eye"></i></button>
+          <span id="genDivider" class="divider"></span>
+          <button id="generate" class="link" title="生成随机口令"><i data-i="dice"></i>生成</button>
+          <button id="copyPass" class="link" title="复制口令" hidden><i data-i="copy"></i>复制口令</button>
+        </div>
+        <button id="submit" class="primary"><i data-i="lock"></i><span>加密文本</span></button>
+      </div>
+      <div id="notice" role="alert" hidden></div>
+    </section>
+    <div class="under">
+      <div class="security"><i data-i="shield"></i><span>本地处理</span><b>·</b><span id="securityText">AES-256-GCM</span></div>
+      <div class="under-tools">
+        <button id="share" title="生成单独加密的授权副本"><i data-i="share"></i>授权分享</button>
+        <span class="divider"></span>
+        <button id="clear"><i data-i="trash"></i>全部清空</button>
+      </div>
+    </div>
+  </main>
+  <dialog id="help" aria-labelledby="helpTitle">
+    <div class="dialog-head"><h2 id="helpTitle">使用指南</h2><button class="icon-btn" data-close aria-label="关闭"><i data-i="close"></i></button></div>
+    <div class="dialog-body guide">
+      <h3>01　加密一段文字</h3>
+      <p>输入原文，设置口令，然后点「加密文本」。建议使用至少 16 个字符的独立口令，或生成随机口令。请自行保管，丢失后无法找回。原文上限为 128 KiB。</p>
+      <h3>02　解密与分享</h3>
+      <p>选择「解密」，粘贴带 MJ1. 前缀的完整密文并输入原口令。中间的双箭头可将结果转为输入。电脑上按 Ctrl / ⌘ + Enter 也能执行。</p>
+      <p>需要他人协助时，用「授权分享」生成单独的副本和分享口令，分开传递。不要发送自己的原口令。</p>
+      <h3>03　密文样式</h3>
+      <p>标准字符适合复制传输。汉字、外星文和自定义样式仅改变显示方式。自定义字符表随密文公开传递，无须另存。部分聊天软件会改变特殊字符，可下载文本文件传递。</p>
+      <h3>04　旧版兼容</h3>
+      <p>旧手机版密文请选择「解密 → 旧手机版」，使用当时的模式、轮次、字符表和口令。旧格式不能判断口令正确与否。旧桌面版可能混入额外内容，本页不支持可靠还原。</p>
+      <h3>本地与隐私</h3>
+      <p>新版使用 Web Crypto、AES-256-GCM 与 PBKDF2-SHA-256（60 万次）。页面不会上传或保存内容。复制和下载会在设备上留下副本。「全部清空」只清空页面，无法清除剪贴板或下载记录。</p>
+    </div>
+  </dialog>
+  <dialog id="editor" aria-labelledby="editorTitle">
+    <div class="dialog-head"><h2 id="editorTitle">字符工具</h2><button class="icon-btn" data-close aria-label="关闭"><i data-i="close"></i></button></div>
+    <div class="dialog-body">
+      <p id="tableHint">输入喜欢的字符，自动去重后用汉字补足 256 个。字符表会随密文公开，请勿输入敏感内容。</p>
+      <textarea id="table" class="field" rows="6" maxlength="4096" aria-label="字符表" spellcheck="false" autocomplete="off"></textarea>
+      <div class="stats"><span id="stats"></span><button class="link" id="copyTable"><i data-i="copy"></i>复制</button></div>
+      <div class="buttons"><button class="secondary" id="fillTable">去重并补齐</button><button class="secondary" id="resetTable">恢复默认</button><button id="applyTable" class="primary">应用字符表</button></div>
+      <p class="error" id="tableError" role="alert" hidden></p>
+    </div>
+  </dialog>
+  <dialog id="grant" aria-labelledby="grantTitle">
+    <div class="dialog-head"><h2 id="grantTitle">授权分享</h2><button class="icon-btn" data-close aria-label="关闭"><i data-i="close"></i></button></div>
+    <div class="dialog-body">
+      <p id="shareIntro"></p>
+      <p>可以给指定的人（例如开发者）生成独立的加密副本。对方用本页的「解密」即可读取这段原文，无需你的原口令。</p>
+      <div id="consent">
+        <p class="warning">任何拿到副本和分享口令的人都能读取本次原文，分享后无法撤回。请分开传递两者。页面不会自动发送任何内容。</p>
+        <button class="primary full" id="createShare">确认并生成分享副本</button>
+      </div>
+      <div id="granted" hidden>
+        <div class="stats"><label for="sharedText">加密副本</label><button id="copyShared" class="link"><i data-i="copy"></i>复制副本</button></div>
+        <textarea id="sharedText" class="field" spellcheck="false" readonly rows="3"></textarea>
+        <div class="stats"><label for="sharedPass">分享口令</label><button id="copyCode" class="link"><i data-i="copy"></i>复制口令</button></div>
+        <input id="sharedPass" class="field" readonly autocomplete="off">
+        <p>请通过不同渠道分别发送。关闭后，本页会清空这份副本和分享口令。</p>
+      </div>
+      <p class="error" id="grantError" role="alert" hidden></p>
+    </div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <script>/* Browser and Node share this implementation. No network or persistence. */
+const Mijian = (() => {
+  'use strict';
+  const enc = new TextEncoder();
+  const dec = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+  const limit = 128 * 1024;
+  const iterations = 600000;
+  const maxPacket = limit + 16 + 12 + 16;
+  const alphabet = (start, n) => Array.from({ length: n }, (_, i) => String.fromCodePoint(start + i)).join('');
+  const tables = Object.freeze({
+    H: alphabet(0x4e00, 256),
+    X: alphabet(0x2800 + 1, 255) + '◈',
+  });
+  const legacyTable = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz的一是在不了有和人这中大为上个国我以要他时来用们生到作地于出就分对成会可主发年动同工也能下过子说产种面而方后多定行学法所民得经十三之进着等部度家电力里如水化高自二理起小物现实加量都两体制机当使点从业本去把性好应开它合还因由其些然前外天政四日那社义事平形相全表间样与关各重新线内数正心反你明看原又么利比或但质气第向道命此变条只没结解问意建月公无系军很情者最立代想已通并提直题党程展五果料象员';
+  const fail = message => { throw new Error(message); };
+  const invalid = () => fail('密文格式有误或内容不完整，请重新复制完整密文。');
+  const isSymbol = ch => /^[\p{L}\p{N}\p{P}\p{S}]$/u.test(ch) && !/\p{Default_Ignorable_Code_Point}/u.test(ch);
+  function checkTable(value) {
+    const chars = Array.from(value);
+    if (chars.length !== 256 || new Set(chars).size !== 256) fail('请使用恰好 256 个不重复的字符。');
+    if (!chars.every(isSymbol)) fail('请去掉空白、组合标记或不可见字符。');
+    return chars;
+  }
+  function makeTable(text) {
+    const chars = new Set();
+    for (const ch of text) {
+      if (isSymbol(ch)) chars.add(ch);
+      if (chars.size === 256) break;
+    }
+    for (const ch of tables.H) {
+      if (chars.size === 256) break;
+      chars.add(ch);
+    }
+    return Array.from(chars).join('');
+  }
+  function base64url(data) {
+    let str = '';
+    for (let i = 0; i < data.length; i += 8192) str += String.fromCharCode(...data.subarray(i, i + 8192));
+    return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function unbase64url(text) {
+    if (!/^[A-Za-z0-9_-]+$/.test(text)) invalid();
+    let raw;
+    try { raw = atob(text.replace(/-/g, '+').replace(/_/g, '/')); }
+    catch { invalid(); }
+    const bytes = Uint8Array.from(raw, c => c.charCodeAt(0));
+    if (base64url(bytes) !== text) invalid();
+    return bytes;
+  }
+  const random = size => crypto.getRandomValues(new Uint8Array(size));
+  const password = () => base64url(random(18));
+  function checkPassword(value, creating) {
+    if (!value || !value.trim()) fail('请输入口令，不能只用空格。');
+    if (value.length > 1024) fail('口令过长，请控制在 1024 个字符以内。');
+    if (creating && Array.from(value).length < 8) fail('口令至少需要 8 个字符，也可以点击「生成」使用随机口令。');
+    if (dec.decode(enc.encode(value)) !== value) fail('口令中含有不完整的字符，请重新输入。');
+  }
+  async function derive(value, salt) {
+    if (!globalThis.crypto?.subtle) fail('请使用支持 Web Crypto 的现代浏览器，通过 HTTPS 或本地文件打开。');
+    const secret = await crypto.subtle.importKey('raw', enc.encode(value), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, secret,
+      { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+    );
+  }
+  function mapBytes(data, table) {
+    return Array.from(data, byte => table[byte]).join('');
+  }
+  function unmap(text, table) {
+    const lookup = new Map(table.map((ch, i) => [ch, i]));
+    return Uint8Array.from(Array.from(text), ch => lookup.get(ch) ?? invalid());
+  }
+  function params(iv, header) {
+    return { name: 'AES-GCM', iv, tagLength: 128, additionalData: enc.encode(header) };
+  }
+  async function seal(text, value, style = 'S', custom = '') {
+    if (!text) fail('请先输入原文。');
+    if (text.length > limit) fail('原文超出 128 KiB，请分段加密。');
+    const input = enc.encode(text);
+    if (input.length > limit) fail('原文超出 128 KiB，请分段加密。');
+    if (dec.decode(input) !== text) fail('原文中含有不完整的字符，请重新输入。');
+    checkPassword(value, true);
+    if (!['S', 'H', 'X', 'C'].includes(style)) fail('请选择密文样式。');
+    const table = style === 'C' ? checkTable(custom) : Array.from(tables[style] || '');
+    const header = 'MJ1.' + style + '.' + (style === 'C' ? base64url(enc.encode(custom)) + '.' : '');
+    const salt = random(16), iv = random(12);
+    const key = await derive(value, salt);
+    const encrypted = await crypto.subtle.encrypt(params(iv, header), key, input);
+    const packet = new Uint8Array(28 + encrypted.byteLength);
+    packet.set(salt); packet.set(iv, 16); packet.set(new Uint8Array(encrypted), 28);
+    return header + (style === 'S' ? base64url(packet) : mapBytes(packet, table));
+  }
+  async function open(text, value) {
+    if (!text) fail('请先输入密文。');
+    if (text.length > maxPacket * 2 + 2048) invalid();
+    const source = text.trim();
+    if (!source.startsWith('MJ1.')) fail('新版密文以 MJ1. 开头。旧手机版密文请在右上角切换解密格式。');
+    if (!/^MJ1\.[SHXC]\./.test(source)) invalid();
+    const style = source[4];
+    let offset = 6, table = tables[style];
+    if (style === 'C') {
+      const sep = source.indexOf('.', offset);
+      if (sep < 0 || sep > 1372) invalid();
+      try { table = dec.decode(unbase64url(source.slice(offset, sep))); checkTable(table); }
+      catch { invalid(); }
+      offset = sep + 1;
+    }
+    const header = source.slice(0, offset);
+    const body = source.slice(offset);
+    const data = style === 'S' ? unbase64url(body) : unmap(body, Array.from(table));
+    if (data.length < 45 || data.length > maxPacket) invalid();
+    checkPassword(value, false);
+    const key = await derive(value, data.subarray(0, 16));
+    try {
+      const plain = await crypto.subtle.decrypt(params(data.subarray(16, 28), header), key, data.subarray(28));
+      return dec.decode(plain);
+    } catch {
+      fail('无法解密，请检查口令是否正确、密文是否完整。');
+    }
+  }
+  // Read-only compatibility with the original mobile page. No authenticity check existed.
+  function openMobile(source, value, rounds, superMode, table = legacyTable) {
+    if (!source) fail('请先输入旧版手机密文。');
+    if (source.trimStart().startsWith('MJ1.')) fail('这是新版密文，请切换到「自动识别」。');
+    if (!value) fail('请输入旧版加密时使用的口令。');
+    if (source.length > limit * 2 || source.length % 2) fail('旧版密文长度异常，请检查输入。');
+    if (table.length !== 256 || new Set(table).size !== 256) fail('请输入旧版使用的 256 字符表。');
+    if (![1, 3, 5, 7, 10].includes(rounds)) fail('请选择旧版轮次。');
+    const bytes = unmap(source, Array.from(table));
+    const keyBytes = enc.encode(value);
+    for (let r = rounds + (superMode ? 3 : 0) - 1; r >= 0; r--) {
+      for (let i = 0; i < bytes.length; i++) {
+        bytes[i] ^= (keyBytes[i % keyBytes.length] + r * 17 + i * 13) & 255;
+      }
+    }
+    return new TextDecoder('utf-16le', { ignoreBOM: true }).decode(bytes);
+  }
+  return Object.freeze({ seal, open, openMobile, password, makeTable, checkTable, legacyTable, limit });
+})();
+if (typeof module !== 'undefined') module.exports = Mijian;</script>
+  <script>(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const input = $('input'), output = $('output'), pass = $('pass');
+  const icons = {
+    grid: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+    help: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M9 9a3 3 0 1 1 5 2.24C12.6 12.25 12 12.5 12 14 M12 17h.01',
+    github: 'M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2.14c-3.21.7-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.04-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.76 2.7 1.25 3.36.95.1-.74.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.12-3.05 0 0 .96-.31 3.16 1.18a10.96 10.96 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.44-2.7 5.4-5.27 5.69.41.35.78 1.05.78 2.13v3.17c0 .31.21.67.79.56A11.5 11.5 0 0 0 12 .7Z',
+    moon:'M20.9 13A9.1 9.1 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z',
+    sun:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+    lock:'M6.5 10h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2 M7.5 10V7a4.5 4.5 0 0 1 9 0v3 M12 14v3',
+    unlock:'M6.5 10h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2 M7.5 10V7a4.5 4.5 0 0 1 9-1 M12 14v3',
+    type:'M2 19 8 5l6 14M4.5 14h7M16 10c7-2 6 2 6 5v4m0-5c-10-1-7 9 0 3',
+    down:'m6 9 6 6 6-6',
+    scan:'M3 8V4h4m10 0h4v4M3 16v4h4m10 0h4v-4M3 12h18',
+    text:'M3 5h18M3 10h14M3 15h18M3 20h10',
+    paste:'M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3 M9 3h6v4H9z M8 12h8M8 16h6',
+    spark:'m10 5 2.1 6.9L19 14l-6.9 2.1L10 23l-2.1-6.9L1 14l6.9-2.1Z M19 1v7m-3.5-3.5h7',
+    erase:'m3 13 10-10a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3L11 21H7l-4-4a3 3 0 0 1 0-4ZM7 9l8 8m-4 4h10',
+    swap:'M3 8h17l-4.5-4.5M21 16H4l4.5 4.5',
+    cipher:'M3 4h5v5H3z M16 4h5v5h-5z M3 15h5v5H3z M12 4v3m0 4v3h4v-1h5m-9 4v3h3m5-3v3h-2M4 12h3',
+    copy:'M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1',
+    download:'M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',
+    key:'M21 7.8a5.8 5.8 0 0 1-7.8 5.45L10.5 16H8v2.5H5.5V21H2v-4l7.4-7.4A5.9 5.9 0 1 1 21 7.8Z M16.8 6.4h.1',
+    eye:'M2 12Q12-4 22 12 12 28 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+    hide:'M3 3l18 18M6 6.5A17 17 0 0 0 2 12q6 10 15 6m2-2q2-2 3-4Q17 4 10 5m0 5a3 3 0 0 0 4 4',
+    dice:'M6 3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3M7.5 7.5h.2M16.3 7.5h.2M7.5 16.5h.2M16.3 16.5h.2M12 12h.2',
+    shield:'M12 2c3 2 6 3 9 3v6c0 5-3 9-9 11-6-2-9-6-9-11V5c3 0 6-1 9-3ZM8 12l3 3 5-6',
+    trash:'M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15m-9 4v7m4-7v7',
+    share:'M20.5 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0 M20.5 19a3 3 0 1 1-6 0 3 3 0 0 1 6 0 M9 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0 M8.6 10.5l6.3-4m-6.3 7 6.3 4',
+    close:'M6 6l12 12M6 18 18 6'
+  };
+  function icon(name) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    for (const [k,v] of Object.entries({class:'i',viewBox:'0 0 24 24',fill:name === 'github' ? 'currentColor':'none',stroke:name === 'github' ? 'none':'currentColor','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'})) svg.setAttribute(k,v);
+    const path = document.createElementNS(svg.namespaceURI,'path');
+    path.setAttribute('d', icons[name]); svg.append(path);
+    return svg;
+  }
+  document.querySelectorAll('[data-i]').forEach(el => el.replaceWith(icon(el.dataset.i)));
+  const click = (id, fn) => $(id).addEventListener('click', fn);
+  const count = str => Array.from(str).length;
+  const counter = str => count(str).toLocaleString('zh-CN') + ' 字符';
+  let encrypting = true, revision = 0, busy = false, toastTimer;
+  let customTable = Mijian.makeTable(''), mobileTable = Mijian.legacyTable;
+  const mobile = () => !encrypting && $('readFormat').value === 'mobile';
+  const defaultLabel = () => encrypting ? '加密文本' : '解密文本';
+  function toast(message) {
+    clearTimeout(toastTimer);
+    const layer = document.querySelector('dialog[open]') || document.body;
+    layer.append($('toast'));
+    $('toast').textContent = message;
+    $('toast').hidden = false;
+    toastTimer = setTimeout(() => $('toast').hidden = true, 2300);
+  }
+  function notice(message = '', info = false) {
+    $('notice').hidden = !message;
+    $('notice').classList.toggle('info', info);
+    $('notice').textContent = message;
+  }
+  function renderResult(text = '') {
+    output.value = text;
+    $('empty').hidden = Boolean(text);
+    $('outCount').textContent = counter(text);
+    $('copy').disabled = $('download').disabled = !text;
+    $('resultStatus').classList.toggle('caution', mobile());
+    $('resultStatus').textContent = text ? (encrypting ? '已加密' : mobile() ? '旧版结果，请自行核对' : '已验证并解密') : '';
+  }
+  function changed() {
+    revision++;
+    notice();
+    renderResult();
+    $('inCount').textContent = counter(input.value);
+    $('sample').hidden = !!input.value || !encrypting;
+    $('clearInput').hidden = !input.value;
+  }
+  function setVisibility(show) {
+    pass.type = show ? 'text' : 'password';
+    $('reveal').replaceChildren(icon(show ? 'hide' : 'eye'));
+    $('reveal').title = show ? '隐藏口令' : '显示口令';
+    $('reveal').setAttribute('aria-label', $('reveal').title);
+  }
+  function generator(generated = false) {
+    $('generate').hidden = !encrypting || generated;
+    $('copyPass').hidden = !encrypting || !generated;
+    $('genDivider').hidden = !encrypting;
+  }
+  function renderMode() {
+    $('encrypt').setAttribute('aria-pressed', String(encrypting));
+    $('decrypt').setAttribute('aria-pressed', String(!encrypting));
+    $('styleBar').hidden = !encrypting;
+    $('readBar').hidden = encrypting;
+    $('legacyBar').hidden = !mobile();
+    $('customBar').hidden = !encrypting || $('format').value !== 'C';
+    $('inTitle').textContent = encrypting ? '原文' : '密文';
+    $('outTitle').textContent = encrypting ? '密文' : '原文';
+    $('inTitle').previousElementSibling.replaceWith(icon(encrypting ? 'text' : 'cipher'));
+    $('outTitle').previousElementSibling.replaceWith(icon(encrypting ? 'cipher' : 'text'));
+    input.placeholder = encrypting ? '输入或粘贴要加密的文字…' : '粘贴完整密文…';
+    pass.placeholder = encrypting ? '设置加密口令，至少 8 个字符' : '输入加密时使用的口令';
+    $('emptyText').textContent = encrypting ? '加密结果将显示在这里' : '解密结果将显示在这里';
+    $('submit').querySelector('svg').replaceWith(icon(encrypting ? 'lock' : 'unlock'));
+    $('submit').querySelector('span').textContent = defaultLabel();
+    $('securityText').textContent = mobile() ? '旧版兼容' : 'AES-256-GCM';
+    generator(pass.dataset.random === 'yes');
+    changed();
+  }
+  function mode(toEncrypt) {
+    if (toEncrypt === encrypting) return;
+    if (output.value) {
+      input.value = output.value;
+      if (!toEncrypt) $('readFormat').value = 'auto';
+    }
+    encrypting = toEncrypt;
+    renderMode();
+  }
+  async function run() {
+    if (busy) return;
+    if (!input.value) { notice(encrypting ? '请先输入原文。' : '请先输入密文。'); input.focus(); return; }
+    if (!pass.value) { notice('请先输入口令。'); pass.focus(); return; }
+    const token = revision;
+    busy = true;
+    $('submit').disabled = true;
+    $('submit').querySelector('span').textContent = '处理中…';
+    notice(); renderResult();
+    try {
+      let result;
+      if (encrypting) result = await Mijian.seal(input.value, pass.value, $('format').value, customTable);
+      else if (mobile()) result = Mijian.openMobile(input.value, pass.value, Number($('rounds').value), $('legacyMode').value === 'super', mobileTable);
+      else result = await Mijian.open(input.value, pass.value);
+      if (token !== revision) return;
+      renderResult(result);
+      if (encrypting && pass.dataset.random === 'yes') notice('请复制并妥善保存随机口令，页面关闭后无法找回。', true);
+      if (matchMedia('(max-width: 700px)').matches) output.scrollIntoView({block:'nearest'});
+    } catch (error) {
+      if (token === revision) notice(error.message);
+    } finally {
+      busy = false; $('submit').disabled = false;
+      $('submit').querySelector('span').textContent = defaultLabel();
+    }
+  }
+  async function copy(field, label) {
+    if (!field.value) return;
+    try { await navigator.clipboard.writeText(field.value); }
+    catch {
+      field.focus(); field.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch {}
+      if (!ok) { toast('请手动复制选中的内容'); return; }
+    }
+    toast(label + '已复制');
+  }
+  click('copy', () => copy(output, '结果'));
+  click('copyPass', () => copy(pass, '口令'));
+  click('paste', async () => {
+    const token = revision;
+    try {
+      const text = await navigator.clipboard.readText();
+      if (token !== revision) return;
+      if (!text) { toast('剪贴板中没有文字'); return; }
+      input.value = text; changed(); input.focus();
+    } catch { input.focus(); toast('请长按输入框或使用 Ctrl / ⌘ + V 粘贴'); }
+  });
+  click('download', () => {
+    if (!output.value) return;
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(new Blob([output.value], {type:'text/plain;charset=utf-8'}));
+    link.href = url; link.download = encrypting ? '密笺-密文.txt' : '密笺-原文.txt';
+    link.click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+  });
+  click('encrypt', () => mode(true));
+  click('decrypt', () => mode(false));
+  click('swap', () => mode(!encrypting));
+  click('sample', () => {
+    input.value = '见字如面。\n今晚八点，在老地方等你。🌙';
+    changed(); pass.focus();
+  });
+  click('clearInput', () => { input.value = ''; changed(); input.focus(); });
+  click('reveal', () => setVisibility(pass.type === 'password'));
+  click('generate', () => {
+    pass.value = Mijian.password();
+    pass.dataset.random = 'yes';
+    generator(true); setVisibility(true); changed();
+    notice('请复制并妥善保存随机口令，页面关闭后无法找回。', true);
+  });
+  click('submit', run);
+  $('workspace').addEventListener('keydown', event => {
+    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !event.isComposing) { event.preventDefault(); run(); }
+  });
+  input.addEventListener('input', changed);
+  pass.addEventListener('input', () => { pass.dataset.random = ''; generator(); changed(); });
+  $('readFormat').addEventListener('change', renderMode);
+  for (const id of ['legacyMode','rounds']) $(id).addEventListener('change', changed);
+  $('format').addEventListener('change', () => {
+    renderMode();
+    if ($('format').value === 'C') editTable(false);
+  });
+  function clearAll() {
+    pass.dataset.random = '';
+    for (const field of [input, pass, $('table'), $('sharedText'), $('sharedPass')]) field.value = '';
+    customTable = Mijian.makeTable(''); mobileTable = Mijian.legacyTable;
+    $('format').value = 'S'; $('readFormat').value = 'auto';
+    $('legacyMode').value = 'plain'; $('rounds').value = '5';
+    setVisibility(false); renderMode();
+  }
+  click('clear', () => { clearAll(); toast('已清空页面内容和口令'); });
+  window.addEventListener('pagehide', () => {
+    document.querySelectorAll('dialog[open]').forEach(d => d.close());
+    clearAll();
+  });
+  click('theme', () => {
+    const dark = document.documentElement.classList.toggle('dark');
+    $('theme').replaceChildren(icon(dark ? 'sun' : 'moon'));
+    $('theme').title = dark ? '切换到浅色模式' : '切换到深色模式';
+    $('theme').setAttribute('aria-label', $('theme').title);
+  });
+  document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => btn.closest('dialog').close()));
+  click('helpBtn', () => $('help').showModal());
+  let editingOld = false;
+  function stats() {
+    const value = $('table').value;
+    $('stats').textContent = counter(value) + ' · ' + new Set(value).size + ' 个不重复';
+    $('tableError').hidden = true;
+  }
+  function editTable(old) {
+    editingOld = old;
+    $('table').value = old ? mobileTable : customTable;
+    $('editorTitle').textContent = old ? '旧手机版字符表' : '字符工具';
+    $('tableHint').textContent = old ? '请粘贴当时使用的完整字符表，保持原顺序。默认表适用于未更改字符表的旧手机版。' : '输入喜欢的字符，自动去重后用汉字补足 256 个。字符表会随密文公开，请勿输入敏感内容。';
+    $('fillTable').hidden = old;
+    stats(); $('editor').showModal();
+  }
+  click('charsetBtn', () => editTable(mobile()));
+  click('editTable', () => editTable(false));
+  click('legacyTableBtn', () => editTable(true));
+  $('table').addEventListener('input', stats);
+  click('fillTable', () => { $('table').value = Mijian.makeTable($('table').value); stats(); });
+  click('copyTable', () => copy($('table'), '字符表'));
+  click('resetTable', () => { $('table').value = editingOld ? Mijian.legacyTable : Mijian.makeTable(''); stats(); });
+  click('applyTable', () => {
+    const value = $('table').value;
+    try {
+      if (editingOld) {
+        if (value.length !== 256 || new Set(value).size !== 256) throw new Error('旧版字符表需要 256 个不重复的字符，不支持表情等扩展字符。');
+        mobileTable = value;
+      } else {
+        Mijian.checkTable(value);
+        customTable = value;
+        $('format').value = 'C';
+        encrypting = true;
+      }
+      $('editor').close(); renderMode(); toast('已应用字符表');
+    } catch (error) {
+      $('tableError').hidden = false; $('tableError').textContent = error.message;
+    }
+  });
+  $('editor').addEventListener('close', () => { $('table').value = ''; });
+  const shareSource = () => encrypting ? input.value : output.value;
+  let shareRequest = 0;
+  function resetGrant() {
+    shareRequest++;
+    $('sharedPass').value = $('sharedText').value = '';
+    $('granted').hidden = $('grantError').hidden = true;
+    $('consent').hidden = false;
+    $('createShare').disabled = false;
+  }
+  click('share', () => {
+    resetGrant();
+    const source = shareSource();
+    $('shareIntro').textContent = source ? '本次分享当前原文，共 ' + counter(source) + '。' : '请先输入原文或成功解密一段文字。';
+    $('createShare').disabled = !source;
+    $('grant').showModal();
+  });
+  $('grant').addEventListener('close', resetGrant);
+  click('createShare', async () => {
+    const request = ++shareRequest;
+    const token = revision;
+    $('createShare').disabled = true;
+    try {
+      const code = Mijian.password();
+      const text = await Mijian.seal(shareSource(), code);
+      if (request !== shareRequest || token !== revision || !$('grant').open) return;
+      $('sharedText').value = text; $('sharedPass').value = code;
+      $('granted').hidden = false; $('consent').hidden = true;
+    } catch (error) {
+      if (request !== shareRequest) return;
+      $('grantError').hidden = false; $('grantError').textContent = error.message;
+    } finally {
+      if (request === shareRequest) $('createShare').disabled = false;
+    }
+  });
+  click('copyShared', () => copy($('sharedText'), '副本'));
+  click('copyCode', () => copy($('sharedPass'), '分享口令'));
+  clearAll();
+  if (location.hash === '#charset') editTable(false);
+})();</script>
+</body>
+</html>

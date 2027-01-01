@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="@@CSP@@">
+  <title>密笺 · 文本加解密</title>
+  <meta name="description" content="在本机加密和解密文字。支持中文、表情与自定义密文字符，下载后可离线使用。">
+  <link rel="icon" href="data:image/svg+xml,@@ICON@@">
+  <style>@@CSS@@</style>
+</head>
+<body>
+  <header>
+    <div class="wrap navbar">
+      <div class="brand">@@LOGO@@<span>密笺</span><span class="brand-en">MIJIAN</span></div>
+      <nav aria-label="工具">
+        <button id="charsetBtn" title="字符工具" aria-label="字符工具"><i data-i="grid"></i><span>字符工具</span></button>
+        <button id="helpBtn" title="使用指南" aria-label="使用指南"><i data-i="help"></i><span>使用指南</span></button>
+        <span class="divider"></span>
+        <a href="https://github.com/keepon365/The-new-way-to-encrypt" target="_blank" rel="noreferrer noopener" class="icon-btn" title="GitHub 源码" aria-label="GitHub 源码"><i data-i="github"></i></a>
+        <button id="theme" class="icon-btn" aria-label="切换到深色模式" title="切换到深色模式"><i data-i="moon"></i></button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <div class="intro">
+        <h1 id="title">文本加解密<span>.</span></h1>
+        <p>在浏览器本地处理，<span>原文和口令不会上传。</span></p>
+      </div>
+      @@HERO@@
+    </section>
+    <section class="desk" aria-label="加解密工作区" id="workspace">
+      <div class="toolbar">
+        <div class="modes" role="group" aria-label="操作模式">
+          <button id="encrypt" aria-pressed="true"><i data-i="lock"></i>加密</button>
+          <button id="decrypt" aria-pressed="false"><i data-i="unlock"></i>解密</button>
+        </div>
+        <div id="styleBar" class="style-bar">
+          <label for="format">密文样式</label>
+          <div class="select"><i data-i="type"></i>
+            <select id="format" aria-label="密文样式">
+              <option value="S">标准字符</option>
+              <option value="H">汉字密文</option>
+              <option value="X">外星文</option>
+              <option value="C">自定义</option>
+            </select><i data-i="down"></i>
+          </div>
+        </div>
+        <div id="readBar" class="style-bar" hidden>
+          <label for="readFormat">解密格式</label>
+          <div class="select"><i data-i="scan"></i>
+            <select id="readFormat" aria-label="解密格式"><option value="auto">自动识别</option><option value="mobile">旧手机版</option></select><i data-i="down"></i>
+          </div>
+        </div>
+      </div>
+      <div id="customBar" class="extra" hidden><span>自定义字符表会公开附在密文中，请勿填入敏感内容。</span><button id="editTable" class="link">编辑字符表</button></div>
+      <div id="legacyBar" class="extra" hidden>
+        <div class="legacy-row">
+          <label>原模式<select id="legacyMode"><option value="plain">普通</option><option value="super">超级</option></select></label>
+          <label>原轮次<select id="rounds"><option>1</option><option>3</option><option selected>5</option><option>7</option><option>10</option></select></label>
+          <button id="legacyTableBtn" class="link">编辑原字符表</button>
+        </div>
+        <span>仅兼容旧手机版。请使用原口令与原设置，旧格式无法验证结果是否正确。</span>
+      </div>
+      <div class="panels">
+        <section class="panel">
+          <div class="panel-head">
+            <h2><i data-i="text"></i><label for="input" id="inTitle">原文</label></h2>
+            <button id="paste"><i data-i="paste"></i>粘贴</button>
+          </div>
+          <textarea id="input" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="输入或粘贴要加密的文字…" dir="auto"></textarea>
+          <div class="panel-foot">
+            <button id="sample" class="link"><i data-i="spark"></i>试试示例</button>
+            <button id="clearInput" hidden><i data-i="erase"></i>清空</button>
+            <span class="count" id="inCount">0 字符</span>
+          </div>
+        </section>
+        <button id="swap" class="swap" aria-label="将结果转为输入并切换模式" title="将结果转为输入并切换模式"><i data-i="swap"></i></button>
+        <section class="panel result">
+          <div class="panel-head">
+            <h2><i data-i="cipher"></i><label for="output" id="outTitle">密文</label></h2>
+            <div class="result-actions">
+              <button id="copy" disabled><i data-i="copy"></i>复制</button>
+              <span class="divider"></span>
+              <button class="icon-btn" id="download" disabled title="下载结果" aria-label="下载结果"><i data-i="download"></i></button>
+            </div>
+          </div>
+          <div class="outbox">
+            <textarea readonly id="output" autocomplete="off" spellcheck="false" dir="auto"></textarea>
+            <div id="empty">
+              <svg viewBox="0 0 94 68" width="90" height="65" fill="none" aria-hidden="true">
+                <g stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M13 30h-5m11 13H9m69-24h7m-3.5-3.5v7m-61-6h6m-3-3v6M77 48h6"/>
+                  <g transform="rotate(-9 49 34)"><rect x="25" y="16" width="46" height="36" rx="6" fill="var(--soft)" stroke="none"/>
+                    <path d="M25 28v-4a7 7 0 0 1 7-7h32a7 7 0 0 1 7 7v20a7 7 0 0 1-7 7H32a7 7 0 0 1-7-7V28Z" fill="var(--surface)"/>
+                    <path d="m26 25 19 12q3 2 6 0l19-12M27 49l14-14m29 14L56 35"/>
+                  </g>
+                  <rect x="52" y="39" width="21" height="17" rx="4" fill="var(--soft)"/>
+                  <path d="M57 39v-4a5.5 5.5 0 0 1 11 0v4" stroke-width="2.7"/><path d="M62.5 46v4" stroke-width="2.8"/>
+                </g>
+              </svg>
+              <span id="emptyText">加密结果将显示在这里</span>
+            </div>
+          </div>
+          <div class="panel-foot">
+            <span id="resultStatus" role="status"></span>
+            <span class="count" id="outCount">0 字符</span>
+          </div>
+        </section>
+      </div>
+      <div class="actions">
+        <div class="passbox">
+          <i data-i="key"></i>
+          <input type="password" id="pass" maxlength="1024" autocomplete="off" aria-label="口令" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="设置加密口令，至少 8 个字符">
+          <button class="icon-btn" id="reveal" title="显示口令" aria-label="显示口令"><i data-i="eye"></i></button>
+          <span id="genDivider" class="divider"></span>
+          <button id="generate" class="link" title="生成随机口令"><i data-i="dice"></i>生成</button>
+          <button id="copyPass" class="link" title="复制口令" hidden><i data-i="copy"></i>复制口令</button>
+        </div>
+        <button id="submit" class="primary"><i data-i="lock"></i><span>加密文本</span></button>
+      </div>
+      <div id="notice" role="alert" hidden></div>
+    </section>
+    <div class="under">
+      <div class="security"><i data-i="shield"></i><span>本地处理</span><b>·</b><span id="securityText">AES-256-GCM</span></div>
+      <div class="under-tools">
+        <button id="share" title="生成单独加密的授权副本"><i data-i="share"></i>授权分享</button>
+        <span class="divider"></span>
+        <button id="clear"><i data-i="trash"></i>全部清空</button>
+      </div>
+    </div>
+  </main>
+  <dialog id="help" aria-labelledby="helpTitle">
+    <div class="dialog-head"><h2 id="helpTitle">使用指南</h2><button class="icon-btn" data-close aria-label="关闭"><i data-i="close"></i></button></div>
+    <div class="dialog-body guide">
+      <h3>01　加密一段文字</h3>
+      <p>输入原文，设置口令，然后点「加密文本」。建议使用至少 16 个字符的独立口令，或生成随机口令。请自行保管，丢失后无法找回。原文上限为 128 KiB。</p>
+      <h3>02　解密与分享</h3>
+      <p>选择「解密」，粘贴带 MJ1. 前缀的完整密文并输入原口令。中间的双箭头可将结果转为输入。电脑上按 Ctrl / ⌘ + Enter 也能执行。</p>
+      <p>需要他人协助时，用「授权分享」生成单独的副本和分享口令，分开传递。不要发送自己的原口令。</p>
+      <h3>03　密文样式</h3>
+      <p>标准字符适合复制传输。汉字、外星文和自定义样式仅改变显示方式。自定义字符表随密文公开传递，无须另存。部分聊天软件会改变特殊字符，可下载文本文件传递。</p>
+      <h3>04　旧版兼容</h3>
+      <p>旧手机版密文请选择「解密 → 旧手机版」，使用当时的模式、轮次、字符表和口令。旧格式不能判断口令正确与否。旧桌面版可能混入额外内容，本页不支持可靠还原。</p>
+      <h3>本地与隐私</h3>
+      <p>新版使用 Web Crypto、AES-256-GCM 与 PBKDF2-SHA-256（60 万次）。页面不会上传或保存内容。复制和下载会在设备上留下副本。「全部清空」只清空页面，无法清除剪贴板或下载记录。</p>
+    </div>
+  </dialog>
+  <dialog id="editor" aria-labelledby="editorTitle">
+    <div class="dialog-head"><h2 id="editorTitle">字符工具</h2><button class="icon-btn" data-close aria-label="关闭"><i data-i="close"></i></button></div>
+    <div class="dialog-body">
+      <p id="tableHint">输入喜欢的字符，自动去重后用汉字补足 256 个。字符表会随密文公开，请勿输入敏感内容。</p>
+      <textarea id="table" class="field" rows="6" maxlength="4096" aria-label="字符表" spellcheck="false" autocomplete="off"></textarea>
+      <div class="stats"><span id="stats"></span><button class="link" id="copyTable"><i data-i="copy"></i>复制</button></div>
+      <div class="buttons"><button class="secondary" id="fillTable">去重并补齐</button><button class="secondary" id="resetTable">恢复默认</button><button id="applyTable" class="primary">应用字符表</button></div>
+      <p class="error" id="tableError" role="alert" hidden></p>
+    </div>
+  </dialog>
+  <dialog id="grant" aria-labelledby="grantTitle">
+    <div class="dialog-head"><h2 id="grantTitle">授权分享</h2><button class="icon-btn" data-close aria-label="关闭"><i data-i="close"></i></button></div>
+    <div class="dialog-body">
+      <p id="shareIntro"></p>
+      <p>可以给指定的人（例如开发者）生成独立的加密副本。对方用本页的「解密」即可读取这段原文，无需你的原口令。</p>
+      <div id="consent">
+        <p class="warning">任何拿到副本和分享口令的人都能读取本次原文，分享后无法撤回。请分开传递两者。页面不会自动发送任何内容。</p>
+        <button class="primary full" id="createShare">确认并生成分享副本</button>
+      </div>
+      <div id="granted" hidden>
+        <div class="stats"><label for="sharedText">加密副本</label><button id="copyShared" class="link"><i data-i="copy"></i>复制副本</button></div>
+        <textarea id="sharedText" class="field" spellcheck="false" readonly rows="3"></textarea>
+        <div class="stats"><label for="sharedPass">分享口令</label><button id="copyCode" class="link"><i data-i="copy"></i>复制口令</button></div>
+        <input id="sharedPass" class="field" readonly autocomplete="off">
+        <p>请通过不同渠道分别发送。关闭后，本页会清空这份副本和分享口令。</p>
+      </div>
+      <p class="error" id="grantError" role="alert" hidden></p>
+    </div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <script>@@CORE@@</script>
+  <script>@@APP@@</script>
+</body>
+</html>
