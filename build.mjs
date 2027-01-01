@@ -23,7 +23,7 @@ const redirects = {
   '字符核查工具_看看是否满足要求.html': 'index.html#charset'
 };
 for (const [name, target] of Object.entries(redirects)) {
-  writeFileSync(name, '<!doctype html>\n<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>密笺</title><meta http-equiv="refresh" content="0;url=' + target + '"></head><body><a href="' + target + '">打开密笺</a></body></html>\n');
+  writeFileSync(name, '<!doctype html>\n<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:image/svg+xml,' + parts.ICON + '"><title>密笺</title><meta http-equiv="refresh" content="0;url=' + target + '"></head><body><a href="' + target + '">打开密笺</a></body></html>\n');
 }
 if (process.argv.includes('--site')) {
   mkdirSync('dist', {recursive:true});
